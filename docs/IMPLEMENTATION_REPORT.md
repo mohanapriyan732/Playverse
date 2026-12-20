@@ -597,3 +597,53 @@ reproduced locally instead.
 Deleted: `apps/api/src/routes/auth.ts`, `apps/api/src/auth/`, `apps/api/src/account-transfer.ts`,
 `apps/web/src/auth/`, `apps/web/src/pages/{LoginPage,RegisterPage}.tsx`,
 `apps/web/src/components/GoogleSignIn.tsx`.
+
+---
+
+# Update 10 — 2026-12-21: Vercel install command and API TypeScript pin
+
+## Investigation
+- `apps/api/package.json` declares `@types/node` as a production dependency and
+  `package-lock.json` records it as a non-dev entry under the `@playverse/api` workspace, so
+  hoisting is not the cause.
+- Reproducing Vercel's install (`NODE_ENV=production`, `npm install --prefix=../..` from
+  `apps/api`) installed `@types/node` but **omitted TypeScript and tsx** (dev dependencies).
+  The `tsc` that produced the error therefore came from Vercel's global install, not from the
+  project, so its version was not under the repository's control.
+- `apps/api/tsconfig.json` keeps `"types": ["node"]` and the default `typeRoots`; both are
+  correct. No `skipLibCheck` or tsconfig workaround was used.
+
+## Changes
+- `apps/api/vercel.json` (new): `installCommand` = `npm ci --prefix=../.. --include=dev`,
+  `buildCommand` = `npm run build`.
+- Added `typescript` `^7.1.2` to `apps/api` devDependencies, matching the root workspace, so
+  the API build uses the intended compiler version.
+- Removed the stale `account:transfer` script from `apps/api/package.json` (its source file was
+  deleted in Update 9).
+- Regenerated `package-lock.json`.
+
+## Exact Vercel settings (API project)
+| Setting | Value |
+| --- | --- |
+| Root Directory | `apps/api` |
+| Install Command | `npm ci --prefix=../.. --include=dev` |
+| Build Command | `npm run build` |
+| Environment variables | only `PORT`, `WEB_ORIGIN`, `DATA_DIR` if needed |
+
+## Tests
+| Test | Result |
+| --- | --- |
+| Clean copy + `npm ci --prefix=../.. --include=dev` (NODE_ENV=production) | `@types/node` and `typescript` present |
+| `tsc --version` in that install | 7.1.2 (project version) |
+| `npm run build` in `apps/api` (clean copy) | exit 0 |
+| `npm run build -w @playverse/web` (clean copy) | exit 0 |
+| Local `npm run typecheck` / `build:api` / web build | pass |
+| `npm audit` (reported, not force-fixed) | 5 vulnerabilities: esbuild via drizzle-kit (moderate, dev-only, fix downgrades drizzle-kit) and zod < 4.6.6 (high, fix requires zod 4 major) |
+
+## Limitation
+The Vercel deployment itself was not run from here; the exact install/build pipeline was
+reproduced in a clean copy instead.
+
+## Files
+`apps/api/vercel.json` (new) · `apps/api/package.json` · `package-lock.json` · `README.md` ·
+`docs/IMPLEMENTATION_REPORT.md`.

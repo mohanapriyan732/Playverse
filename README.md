@@ -78,6 +78,17 @@ This permanently deletes all local records.
 
 `.env` is gitignored. No authentication variables are needed in single-user mode.
 
+### Deploying to Vercel
+
+The API is its own Vercel project. Use **Root Directory** `apps/api` with:
+
+- **Install Command:** `npm ci --prefix=../.. --include=dev`
+- **Build Command:** `npm run build`
+
+These are committed in `apps/api/vercel.json`. The install must include dev dependencies because the API's TypeScript compiler lives in the workspace's dev dependencies; `@types/node` itself is a production dependency of `@playverse/api` so type resolution never depends on hoisting.
+
+A Vite frontend deployment, if used, is a separate project with Root Directory `apps/web`, Build Command `npm run build` and Output Directory `dist`.
+
 ## Scripts
 
 | Command | What it does |
