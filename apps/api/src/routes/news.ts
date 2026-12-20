@@ -2,7 +2,7 @@ import { and, desc, eq, ilike, isNotNull, or } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { NEWS_CATEGORIES, type NewsListResult } from '@playverse/shared';
-import { requireUser } from '../auth/session.js';
+import { getProfile } from '../profile.js';
 import { db } from '../db/index.js';
 import { newsArticles, newsBookmarks } from '../db/schema.js';
 import { HttpError } from '../lib/errors.js';
@@ -22,7 +22,7 @@ const listQuerySchema = z.object({
 
 export async function newsRoutes(app: FastifyInstance) {
   app.get('/', async (request): Promise<NewsListResult> => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const query = listQuerySchema.parse(request.query);
 
     const filters = [];
@@ -65,14 +65,14 @@ export async function newsRoutes(app: FastifyInstance) {
     '/refresh',
     { config: { rateLimit: { max: 4, timeWindow: '1 minute' } } },
     async (request) => {
-      const user = await requireUser(request);
+      const user = await getProfile();
       const result = await refreshNews(user.id);
       return result;
     },
   );
 
   app.post('/:id/bookmark', async (request) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const { id } = z.object({ id: z.string().uuid() }).parse(request.params);
 
     const article = (

@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { requireUser } from '../auth/session.js';
+import { getProfile } from '../profile.js';
 import { db } from '../db/index.js';
 import { games } from '../db/schema.js';
 import { HttpError } from '../lib/errors.js';
@@ -14,7 +14,7 @@ export async function catalogRoutes(app: FastifyInstance) {
     '/search',
     { config: { rateLimit: { max: 20, timeWindow: '1 minute' } } },
     async (request) => {
-      const user = await requireUser(request);
+      const user = await getProfile();
       const { q } = querySchema.parse(request.query);
 
       let results;

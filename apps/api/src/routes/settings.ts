@@ -12,7 +12,7 @@ import {
   type RegionProfile,
   type SeasonalSettings,
 } from '@playverse/shared';
-import { requireUser } from '../auth/session.js';
+import { getProfile } from '../profile.js';
 import { db } from '../db/index.js';
 import { userSettings } from '../db/schema.js';
 
@@ -65,12 +65,12 @@ async function getOrCreateSettings(userId: string): Promise<SeasonalSettings> {
 
 export async function settingsRoutes(app: FastifyInstance) {
   app.get('/season', async (request) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     return { settings: await getOrCreateSettings(user.id) };
   });
 
   app.patch('/season', async (request) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const input = updateSeasonalSettingsSchema.parse(request.body);
     const current = await getOrCreateSettings(user.id);
 

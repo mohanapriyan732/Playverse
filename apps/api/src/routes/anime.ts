@@ -2,7 +2,7 @@ import { and, eq, or } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { ANIME_STATUSES, createAnimeSchema, updateAnimeSchema, type AnimeRecord } from '@playverse/shared';
-import { requireUser } from '../auth/session.js';
+import { getProfile } from '../profile.js';
 import { db } from '../db/index.js';
 import { anime } from '../db/schema.js';
 import { HttpError } from '../lib/errors.js';
@@ -26,7 +26,7 @@ const patchKeys = [
 
 export async function animeRoutes(app: FastifyInstance) {
   app.get('/', async (request) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const query = listQuery.parse(request.query);
     let list = (await db.select().from(anime).where(eq(anime.userId, user.id))).map(toAnime);
 
@@ -59,7 +59,7 @@ export async function animeRoutes(app: FastifyInstance) {
   });
 
   app.get('/:id', async (request) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const { id } = idParams.parse(request.params);
     const row = (
       await db.select().from(anime).where(and(eq(anime.id, id), eq(anime.userId, user.id))).limit(1)
@@ -69,7 +69,7 @@ export async function animeRoutes(app: FastifyInstance) {
   });
 
   app.post('/', async (request, reply) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const input = createAnimeSchema.parse(request.body);
     const normalized = normalizeTitle(input.title);
 
@@ -133,7 +133,7 @@ export async function animeRoutes(app: FastifyInstance) {
   });
 
   app.patch('/:id', async (request) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const { id } = idParams.parse(request.params);
     const input = updateAnimeSchema.parse(request.body);
 
@@ -168,7 +168,7 @@ export async function animeRoutes(app: FastifyInstance) {
   });
 
   app.delete('/:id', async (request, reply) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const { id } = idParams.parse(request.params);
     const removed = await db
       .delete(anime)

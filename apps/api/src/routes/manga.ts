@@ -2,7 +2,7 @@ import { and, eq, or } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { MANGA_STATUSES, createMangaSchema, updateMangaSchema } from '@playverse/shared';
-import { requireUser } from '../auth/session.js';
+import { getProfile } from '../profile.js';
 import { db } from '../db/index.js';
 import { manga } from '../db/schema.js';
 import { HttpError } from '../lib/errors.js';
@@ -26,7 +26,7 @@ const patchKeys = [
 
 export async function mangaRoutes(app: FastifyInstance) {
   app.get('/', async (request) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const query = listQuery.parse(request.query);
     let list = (await db.select().from(manga).where(eq(manga.userId, user.id))).map(toManga);
 
@@ -60,7 +60,7 @@ export async function mangaRoutes(app: FastifyInstance) {
   });
 
   app.get('/:id', async (request) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const { id } = idParams.parse(request.params);
     const row = (
       await db.select().from(manga).where(and(eq(manga.id, id), eq(manga.userId, user.id))).limit(1)
@@ -70,7 +70,7 @@ export async function mangaRoutes(app: FastifyInstance) {
   });
 
   app.post('/', async (request, reply) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const input = createMangaSchema.parse(request.body);
     const normalized = normalizeTitle(input.title);
 
@@ -133,7 +133,7 @@ export async function mangaRoutes(app: FastifyInstance) {
   });
 
   app.patch('/:id', async (request) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const { id } = idParams.parse(request.params);
     const input = updateMangaSchema.parse(request.body);
 
@@ -168,7 +168,7 @@ export async function mangaRoutes(app: FastifyInstance) {
   });
 
   app.delete('/:id', async (request, reply) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const { id } = idParams.parse(request.params);
     const removed = await db
       .delete(manga)

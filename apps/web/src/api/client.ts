@@ -18,7 +18,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, { credentials: 'include', ...init, headers });
+    response = await fetch(`/api${path}`, { ...init, headers });
   } catch {
     throw new ApiError(0, 'Cannot reach the PLAYVERSE server. Is the API running?');
   }

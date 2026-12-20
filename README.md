@@ -13,9 +13,9 @@ glass, Space Grotesk headlines, Inter interface text.
 | --- | --- |
 | Frontend | React 19, TypeScript, Vite, React Router, TanStack Query, Tailwind CSS 3.4 |
 | 3D universe | Three.js, React Three Fiber, drei |
-| Backend | Fastify 5, TypeScript, Zod validation, `@fastify/cookie`, CORS, rate limiting |
+| Backend | Fastify 5, TypeScript, Zod validation, CORS, rate limiting |
 | Database | PostgreSQL-compatible embedded database (PGlite) with Drizzle ORM and SQL migrations |
-| Auth | Email + password (Argon2id) or Google sign-in (OAuth 2.0), server-side sessions in httpOnly signed cookies |
+| Profile | Single-user mode: one persistent personal profile, no login (authentication can be re-added later) |
 | Metadata | Steam Store API (official, key-less) |
 | News | Steam News API + public RSS feeds from established outlets |
 
@@ -25,14 +25,12 @@ glass, Space Grotesk headlines, Inter interface text.
 apps/
   web/                React frontend
     src/components/   design system, shell, cards, modals, feedback states
-    src/pages/        Home, My Universe, Game Vault, Game Details, Transmission, auth
+    src/pages/        Home, My Universe, Game Vault, Game Details, Transmission
     src/universe/     R3F galaxy scene, planet texture generator, layout model
     src/api/          typed fetch client
-    src/auth/         session context
   api/                Fastify backend
-    src/auth/         password hashing, sessions
     src/db/           Drizzle schema, client, SQL migrations, migration runner
-    src/routes/       auth, dashboard, games, catalog, news
+    src/routes/       profile, dashboard, games, catalog, news
     src/providers/    Steam Store metadata provider
     src/news/         news aggregation and caching
     src/lib/          validation helpers, serializers, errors
@@ -55,30 +53,14 @@ npm run dev
 - Web app: http://localhost:5173
 - API: http://localhost:8787 (health check at `/api/health`)
 
-On first run the seed creates a demo account and the 15-game collection:
+PLAYVERSE runs as a **single-user application**: there is no login screen. Opening the web app
+goes straight to the Home dashboard, and the API resolves one persistent personal profile (the
+account that owns the collection, else the oldest account) for every request. The seed creates
+that profile plus the 15-game starter collection on a fresh database; existing records are
+never reassigned or deleted.
 
-- **Email:** `commander@playverse.local`
-- **Password:** `playverse123`
-
-The web app is set up for a single account: there is no registration screen (`/register`
-redirects to `/login`). The seed attaches to the oldest existing account instead of creating
-another one. The API still exposes `POST /api/auth/register` for scripted setup.
-
-### Google sign-in (optional)
-
-The login screen shows **Continue with Google** once OAuth credentials are configured. Create
-an OAuth client in the [Google Cloud Console](https://console.cloud.google.com) (type: Web
-application) with the redirect URI `http://localhost:8787/api/auth/google/callback`, then add to
-`.env`:
-
-```
-GOOGLE_CLIENT_ID=...
-GOOGLE_CLIENT_SECRET=...
-```
-
-Signing in with a Google email that matches an existing account links the two, so the
-collection stays in one place. `npm run account:transfer -- you@gmail.com` moves an existing
-collection onto a Gmail account.
+The collection lives in the embedded database at `apps/api/.data`. To move it, copy that
+directory or set `DATA_DIR`.
 
 ### Resetting local data
 
@@ -89,13 +71,12 @@ This permanently deletes all local records.
 
 | Name | Required | Default | Purpose |
 | --- | --- | --- | --- |
-| `SESSION_SECRET` | Yes in production | insecure dev fallback | Signs session cookies |
 | `PORT` | No | `8787` | API port |
 | `WEB_ORIGIN` | No | `http://localhost:5173` | Allowed CORS origin |
 | `DATA_DIR` | No | `apps/api/.data` | Embedded database directory |
 | `STEAM_API_KEY` | Later | – | Reserved for the deferred Steam integration; always server-side |
 
-`.env` is gitignored. Secrets are never sent to the browser.
+`.env` is gitignored. No authentication variables are needed in single-user mode.
 
 ## Scripts
 
@@ -108,9 +89,9 @@ This permanently deletes all local records.
 | `npm run collection:update` | Dry-run the approved collection update (`-- --apply` to commit) |
 | `npm run anime:import` | Import/enrich the anime and manga history from AniList |
 | `npm run media:ratings` | Backfill external scores (AniList / Metacritic via Steam) |
-| `npm run account:transfer` | Move the collection onto a Gmail account for Google sign-in |
 | `npm run typecheck` | TypeScript across every workspace |
 | `npm run build` | Production build of the web app |
+| `npm run build:api` | Type-check/build the API with `tsc` |
 
 ## Features
 
@@ -253,10 +234,7 @@ npm run collection:update -- --apply  # commit in one transaction
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/health` | Health check |
-| POST | `/api/auth/register`, `/login`, `/logout` | Account and session |
-| GET | `/api/auth/me` | Current session user |
-| GET | `/api/auth/google`, `/google/callback` | Google OAuth sign-in |
-| GET | `/api/auth/google/status` | Whether Google credentials are configured |
+| GET | `/api/profile` | The single personal profile |
 | GET | `/api/dashboard` | Aggregated home data |
 | GET/POST | `/api/games` | List (filter/sort) or create |
 | GET/PATCH/DELETE | `/api/games/:id` | Read, edit, remove one record |
@@ -271,12 +249,16 @@ npm run collection:update -- --apply  # commit in one transaction
 | GET | `/api/media/search?type=game\|anime\|manga&q=` | Shared metadata search |
 | GET | `/api/media/details?type=anime\|manga&id=` | Full provider metadata |
 
-## Security
+## Security and access
 
-- Argon2id password hashing; generic login errors.
-- Opaque 256-bit session tokens, stored hashed, delivered in httpOnly, SameSite=Lax, signed
-  cookies; sessions expire after 30 days.
-- Every game and bookmark query is scoped to the session user.
+- **Single-user mode has no authentication.** Anyone who can reach the web app or the API can
+  read and modify the collection. The API binds to `127.0.0.1` by default, so it is only
+  reachable from the same machine.
+- **If you deploy it publicly, protect the deployment itself**, e.g. Vercel Deployment
+  Protection (password/SSO), Cloudflare Access, or a reverse proxy with HTTP Basic Auth. Do not
+  rely on the app to keep strangers out.
+- Every game, anime, manga and bookmark row is still scoped to the profile's `user_id`, so
+  authentication can be added again without reworking the data model.
 - Zod validation on inputs, Fastify rate limits, CORS restricted to the web origin,
   parameterised ORM queries, http(s)-only external URLs, no secrets in the frontend.
 - API keys (when Steam is added) stay server-side in `.env`.
@@ -286,11 +268,11 @@ npm run collection:update -- --apply  # commit in one transaction
 See [docs/IMPLEMENTATION_REPORT.md](docs/IMPLEMENTATION_REPORT.md) for the full stage-by-stage
 report and test log. Highlights and limitations:
 
-- Verified: auth and route protection, seed integrity, dashboard aggregates, vault CRUD,
+- Verified: seed integrity, dashboard aggregates, vault CRUD,
   duplicate rejection (409), validation errors (400), catalog search, news aggregation
   (288 real articles), news search, bookmarks, production build with no console errors.
 - Verified after the 2026-12-20 update: the collection update (37 records, 26/4/7, idempotent
-  on re-run), seasonal settings persistence/validation/auth isolation, all five season
+  on re-run), seasonal settings persistence/validation, all five season
   previews, intensity switching, and seasonal particles in both the page atmosphere and the 3D galaxy.
 - Verified after the anime expansion: 119 anime (115/4) and 5 manga imported from AniList with
   exact titles retained, anime/manga CRUD through the UI, the shared media search and details

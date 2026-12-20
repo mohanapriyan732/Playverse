@@ -1,14 +1,14 @@
 import { and, desc, eq, sql } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import type { DashboardData, DashboardStats } from '@playverse/shared';
-import { requireUser } from '../auth/session.js';
+import { getProfile } from '../profile.js';
 import { db } from '../db/index.js';
 import { anime, games, newsArticles, userSettings } from '../db/schema.js';
 import { toAnime, toNewsArticle, toPersonalGame } from '../lib/serializers.js';
 
 export async function dashboardRoutes(app: FastifyInstance) {
   app.get('/', async (request): Promise<DashboardData> => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const mine = eq(games.userId, user.id);
 
     const [statsRow] = await db

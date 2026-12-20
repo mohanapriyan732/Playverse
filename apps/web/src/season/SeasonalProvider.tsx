@@ -17,7 +17,6 @@ import {
   type UpdateSeasonalSettingsInput,
 } from '@playverse/shared';
 import { api } from '../api/client';
-import { useAuth } from '../auth/AuthContext';
 
 interface SeasonalContextValue {
   settings: SeasonalSettings;
@@ -50,7 +49,6 @@ function applyOptimistic(
 }
 
 export function SeasonalProvider({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
   const [settings, setSettings] = useState<SeasonalSettings>(DEFAULT_SEASONAL_SETTINGS);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -58,11 +56,6 @@ export function SeasonalProvider({ children }: { children: ReactNode }) {
   settingsRef.current = settings;
 
   useEffect(() => {
-    if (!user) {
-      setSettings(DEFAULT_SEASONAL_SETTINGS);
-      setIsLoading(false);
-      return;
-    }
     let cancelled = false;
     setIsLoading(true);
     api
@@ -79,7 +72,7 @@ export function SeasonalProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [user]);
+  }, []);
 
   const updateSettings = useCallback(async (patch: UpdateSeasonalSettingsInput) => {
     const previous = settingsRef.current;

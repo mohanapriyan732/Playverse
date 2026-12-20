@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import type { MediaSearchResponse, MediaSearchResult } from '@playverse/shared';
-import { requireUser } from '../auth/session.js';
+import { getProfile } from '../profile.js';
 import { db } from '../db/index.js';
 import { anime, games, manga } from '../db/schema.js';
 import { HttpError } from '../lib/errors.js';
@@ -45,7 +45,7 @@ export async function mediaRoutes(app: FastifyInstance) {
     '/search',
     { config: { rateLimit: { max: 30, timeWindow: '1 minute' } } },
     async (request): Promise<MediaSearchResponse> => {
-      const user = await requireUser(request);
+      const user = await getProfile();
       const { type, q } = searchSchema.parse(request.query);
       const owned = await ownedProviderIds(user.id, type);
 
@@ -89,7 +89,7 @@ export async function mediaRoutes(app: FastifyInstance) {
   );
 
   app.get('/details', async (request) => {
-    await requireUser(request);
+    await getProfile();
     const { type, id } = detailsSchema.parse(request.query);
     try {
       const details = await getAniListDetails(type, id);

@@ -114,25 +114,11 @@ export const updateGameSchema = z.object({
 export type CreateGameInput = z.infer<typeof createGameSchema>;
 export type UpdateGameInput = z.infer<typeof updateGameSchema>;
 
-export const registerSchema = z.object({
-  email: z.string().trim().email('Enter a valid email').max(254),
-  password: z.string().min(8, 'Use at least 8 characters').max(200),
-  displayName: z.string().trim().min(1, 'Display name is required').max(60),
-});
-
-export const loginSchema = z.object({
-  email: z.string().trim().email().max(254),
-  password: z.string().min(1).max(200),
-});
-
-export type RegisterInput = z.infer<typeof registerSchema>;
-export type LoginInput = z.infer<typeof loginSchema>;
-
 /* ------------------------------------------------------------------ */
 /* API response shapes                                                 */
 /* ------------------------------------------------------------------ */
 
-export interface SessionUser {
+export interface Profile {
   id: string;
   email: string;
   displayName: string;

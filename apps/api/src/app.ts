@@ -1,11 +1,9 @@
 import Fastify from 'fastify';
-import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import { ZodError } from 'zod';
 import { env } from './env.js';
 import { HttpError } from './lib/errors.js';
-import { authRoutes } from './routes/auth.js';
 import { animeRoutes } from './routes/anime.js';
 import { catalogRoutes } from './routes/catalog.js';
 import { dashboardRoutes } from './routes/dashboard.js';
@@ -13,6 +11,7 @@ import { gameRoutes } from './routes/games.js';
 import { mangaRoutes } from './routes/manga.js';
 import { mediaRoutes } from './routes/media.js';
 import { newsRoutes } from './routes/news.js';
+import { profileRoutes } from './routes/profile.js';
 import { settingsRoutes } from './routes/settings.js';
 
 export async function buildApp() {
@@ -21,8 +20,7 @@ export async function buildApp() {
     trustProxy: true,
   });
 
-  await app.register(cookie, { secret: env.sessionSecret });
-  await app.register(cors, { origin: env.webOrigin, credentials: true });
+  await app.register(cors, { origin: env.webOrigin });
   await app.register(rateLimit, {
     max: 240,
     timeWindow: '1 minute',
@@ -45,7 +43,7 @@ export async function buildApp() {
 
   app.get('/api/health', async () => ({ ok: true, service: 'playverse-api' }));
 
-  await app.register(authRoutes, { prefix: '/api/auth' });
+  await app.register(profileRoutes, { prefix: '/api/profile' });
   await app.register(dashboardRoutes, { prefix: '/api/dashboard' });
   await app.register(gameRoutes, { prefix: '/api/games' });
   await app.register(animeRoutes, { prefix: '/api/anime' });

@@ -505,3 +505,95 @@ design was approved through the conversation because no Stitch screen exists for
 `apps/web/src/components/GoogleSignIn.tsx` (new) · `apps/web/src/pages/LoginPage.tsx` ·
 `.env.example` · `package.json` · `apps/api/package.json` · `README.md` ·
 `docs/IMPLEMENTATION_REPORT.md`.
+
+---
+
+# Update 8 — 2026-12-21: Vercel API build fix (`@types/node`)
+
+## Root cause
+`apps/api/tsconfig.json` sets `"types": ["node"]`, but `@types/node` was only a
+**devDependency** of `@playverse/api`. A production-only install (`npm ci --omit=dev`, as used
+by the API deployment) resolves no `@types/node`, so TypeScript fails with
+`TS2688: Cannot find type definition file for 'node'`.
+
+## Fix
+- Moved `@types/node` from `devDependencies` to `dependencies` in `apps/api/package.json`
+  (`^26.6.12`, matching the installed version and the local Node runtime). It is now present
+  in production installs.
+- Added `"build": "tsc -p tsconfig.json"` to `apps/api` and `"build:api"` to the root scripts,
+  so the API build command is deterministic.
+- Regenerated `package-lock.json` with `npm install`.
+- No `skipLibCheck` changes, no tsconfig `types` removals.
+
+## Tests
+| Test | Result |
+| --- | --- |
+| `npm ls @types/node --omit=dev` | resolves `@types/node` under `@playverse/api` |
+| Clean copy + `npm ci --omit=dev` + `tsc -p apps/api` | `@types/node` found, exit 0 |
+| `npm run build:api` | pass |
+| Full typecheck | pass |
+
+## Limitation
+The actual Vercel deployment was not run from here; the production-install condition was
+reproduced locally instead.
+
+---
+
+# Update 9 — 2026-12-21: single-user mode (authentication removed)
+
+## Implemented
+- **No login:** `/login` and `/register` redirect to Home; the login page, register page, Google
+  button, auth context and account menu were deleted. Opening the app goes straight to the
+  dashboard.
+- **One persistent profile:** `apps/api/src/profile.ts` resolves the collection-owning account
+  (most games, then oldest) for every request, and `GET /api/profile` exposes it. All routes
+  (`dashboard`, `games`, `anime`, `manga`, `media`, `news`, `catalog`, `settings`) use it
+  instead of session middleware. A profile is auto-created only when the database is empty.
+- **Google OAuth removed:** auth routes, `GoogleSignIn`, `auth/session.ts`, `auth/password.ts`,
+  `account-transfer.ts`, `google_sub`/`sessions` from the Drizzle schema, `@fastify/cookie` and
+  `@node-rs/argon2` dependencies, and the `SESSION_SECRET`/`GOOGLE_*` variables from `env.ts`
+  and `.env.example`. Local `.env` secrets were left untouched and are now inert.
+- **Data preserved:** the local database was inspected before the change: one profile
+  (`mohanapriyan732@gmail.com`) owns 37 games, 119 anime and 5 manga, with journey settings
+  (2,650 h anime / 516 h games). No ownership was changed and no tables or columns were
+  dropped; the `users`, `sessions` and `google_sub` objects remain in the database so nothing
+  can be lost. `password_hash` stays because it is a NOT NULL column.
+- **Future auth:** every media row is still scoped by `user_id`, so a session layer can be
+  re-added without reworking the data model.
+
+## Deployment notes
+- There is no `vercel.json` in the repository (deployment settings live in the Vercel
+  dashboard). Recommended API project settings: root directory = repository root (or
+  `apps/api`), build command `npm run build:api`, install `npm install`, and only
+  `PORT`/`WEB_ORIGIN`/`DATA_DIR` as environment variables. No auth secrets are needed.
+- **Public access:** without authentication, anyone who can reach the deployment can read and
+  change the collection. Protect the deployment itself (Vercel Deployment Protection,
+  Cloudflare Access, or Basic Auth at a reverse proxy) or keep it local.
+
+## Tests
+| Test | Result |
+| --- | --- |
+| Pre-change database snapshot | 1 profile · 37 games · 119 anime · 5 manga · journey settings intact |
+| Home with no session cookie | loads directly at `/`, no redirect to login |
+| `/login` | redirects to `/` |
+| API without session | `/api/profile`, `/api/dashboard`, `/api/games` return data (37 games, 119 anime, 26/115 completed) |
+| Header | profile chip shows "Mohanapriyan" with no account menu |
+| `npm run typecheck` | pass (api, web, shared) |
+| `npm run build:api` / web production build | pass |
+
+## Limitations
+- A deployed database (if any) could not be inspected from here; consequently no account
+  tables or columns were dropped anywhere.
+- With no auth, the app must be protected externally if it is exposed publicly.
+
+## Files
+`apps/api/src/profile.ts` (new) · `apps/api/src/routes/profile.ts` (new) ·
+`apps/api/src/app.ts` · `apps/api/src/env.ts` · `apps/api/src/seed.ts` ·
+`apps/api/src/db/schema.ts` · `apps/api/src/routes/{anime,catalog,dashboard,games,manga,media,news,settings}.ts` ·
+`apps/web/src/App.tsx` · `apps/web/src/components/Navigation.tsx` ·
+`apps/web/src/season/SeasonalProvider.tsx` · `apps/web/src/api/client.ts` ·
+`packages/shared/src/index.ts` · `.env.example` · `package.json` · `apps/api/package.json` ·
+`README.md` · `docs/IMPLEMENTATION_REPORT.md`.
+Deleted: `apps/api/src/routes/auth.ts`, `apps/api/src/auth/`, `apps/api/src/account-transfer.ts`,
+`apps/web/src/auth/`, `apps/web/src/pages/{LoginPage,RegisterPage}.tsx`,
+`apps/web/src/components/GoogleSignIn.tsx`.

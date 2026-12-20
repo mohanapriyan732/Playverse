@@ -1,13 +1,12 @@
+import { randomBytes } from 'node:crypto';
 import { asc, count, eq } from 'drizzle-orm';
-import { hash } from '@node-rs/argon2';
 import { db, pglite } from './db/index.js';
 import { games, users } from './db/schema.js';
 import { runMigrations } from './db/migrator.js';
 import { seedGames, steamAssetSource } from './seed-data.js';
 import { normalizeTitle } from './lib/text.js';
 
-const DEMO_EMAIL = 'commander@playverse.local';
-const DEMO_PASSWORD = 'playverse123';
+const PROFILE_EMAIL = 'commander@playverse.local';
 
 async function main() {
   await runMigrations();
@@ -17,19 +16,19 @@ async function main() {
   )[0];
 
   if (!user) {
-    const passwordHash = await hash(DEMO_PASSWORD);
     user = (
       await db
         .insert(users)
         .values({
           id: crypto.randomUUID(),
-          email: DEMO_EMAIL,
+          email: PROFILE_EMAIL,
           displayName: 'Commander',
-          passwordHash,
+          // Unusable random value: single-user mode has no password sign-in.
+          passwordHash: randomBytes(32).toString('base64url'),
         })
         .returning()
     )[0]!;
-    console.log(`Created demo account ${DEMO_EMAIL} (password: ${DEMO_PASSWORD}).`);
+    console.log(`Created the local profile ${PROFILE_EMAIL}.`);
   } else {
     console.log(`Seeding collection for ${user.email}.`);
   }

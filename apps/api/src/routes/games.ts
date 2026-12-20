@@ -7,7 +7,7 @@ import {
   updateGameSchema,
   type PersonalGame,
 } from '@playverse/shared';
-import { requireUser } from '../auth/session.js';
+import { getProfile } from '../profile.js';
 import { db } from '../db/index.js';
 import { games } from '../db/schema.js';
 import { HttpError } from '../lib/errors.js';
@@ -41,7 +41,7 @@ function sortGames(list: PersonalGame[], sort: string): PersonalGame[] {
 
 export async function gameRoutes(app: FastifyInstance) {
   app.get('/', async (request) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const query = listQuerySchema.parse(request.query);
     const rows = await db.select().from(games).where(eq(games.userId, user.id));
     let list = rows.map(toPersonalGame);
@@ -63,14 +63,14 @@ export async function gameRoutes(app: FastifyInstance) {
   });
 
   app.get('/genres', async (request) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const rows = await db.select({ genres: games.genres }).from(games).where(eq(games.userId, user.id));
     const genres = [...new Set(rows.flatMap((row) => row.genres ?? []))].sort((a, b) => a.localeCompare(b));
     return { genres };
   });
 
   app.get('/:id', async (request) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const { id } = z.object({ id: z.string().uuid() }).parse(request.params);
     const row = (
       await db
@@ -84,7 +84,7 @@ export async function gameRoutes(app: FastifyInstance) {
   });
 
   app.post('/', async (request, reply) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const input = createGameSchema.parse(request.body);
     const normalized = normalizeTitle(input.title);
 
@@ -146,7 +146,7 @@ export async function gameRoutes(app: FastifyInstance) {
   });
 
   app.patch('/:id', async (request) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const { id } = z.object({ id: z.string().uuid() }).parse(request.params);
     const input = updateGameSchema.parse(request.body);
 
@@ -211,7 +211,7 @@ export async function gameRoutes(app: FastifyInstance) {
   });
 
   app.delete('/:id', async (request, reply) => {
-    const user = await requireUser(request);
+    const user = await getProfile();
     const { id } = z.object({ id: z.string().uuid() }).parse(request.params);
     const removed = await db
       .delete(games)
