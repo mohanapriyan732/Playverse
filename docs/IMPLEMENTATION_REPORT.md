@@ -618,6 +618,9 @@ Deleted: `apps/api/src/routes/auth.ts`, `apps/api/src/auth/`, `apps/api/src/acco
   `buildCommand` = `npm run build`.
 - Added `typescript` `^7.1.2` to `apps/api` devDependencies, matching the root workspace, so
   the API build uses the intended compiler version.
+- Added explicit `typeRoots` (`../../node_modules/@types`, `./node_modules/@types`) to
+  `apps/api/tsconfig.json` so monorepo type discovery does not depend on ancestor-directory
+  walking, and mirrored `@types/node` in the root devDependencies as a second safety net.
 - Removed the stale `account:transfer` script from `apps/api/package.json` (its source file was
   deleted in Update 9).
 - Regenerated `package-lock.json`.
@@ -634,6 +637,7 @@ Deleted: `apps/api/src/routes/auth.ts`, `apps/api/src/auth/`, `apps/api/src/acco
 | Test | Result |
 | --- | --- |
 | Clean copy + `npm ci --prefix=../.. --include=dev` (NODE_ENV=production) | `@types/node` and `typescript` present |
+| Repeat clean-copy run with explicit `typeRoots` | 291 packages installed, `@types/node` at the root, API build exit 0, web build exit 0 |
 | `tsc --version` in that install | 7.1.2 (project version) |
 | `npm run build` in `apps/api` (clean copy) | exit 0 |
 | `npm run build -w @playverse/web` (clean copy) | exit 0 |
