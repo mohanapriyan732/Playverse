@@ -1,0 +1,456 @@
+# PLAYVERSE — Implementation Report
+
+Date: 2026-12-20
+Environment: Windows, Node 26.13.0, npm 11.20.0, embedded PostgreSQL (PGlite), no Docker.
+Stack: React 19 + Vite + Tailwind + React Three Fiber · Fastify + Drizzle + TypeScript.
+
+---
+
+## Stage 1 — Inspect & plan
+
+**Implemented:** Extracted the supplied Stitch archive (`stitch_source/`): one Home screen
+(`code.html`) plus six images. Captured every design token from the Stitch Tailwind config
+(colours, type scale, radii, spacing, motion durations/easings). Audited the screen and found:
+
+- Nav links to non-existent `MyUniverse.html` / `GameVault.html`.
+- Dead anchors (Next Adventure, Transmission, Trophy Room, My Journey).
+- Placeholder Transmission feed, non-functional Steam "Connect" button.
+- Hardcoded game array in search and hardcoded telemetry counts.
+- Game images were AI-generated atmospheric art, not authentic game artwork.
+
+**Deliverables:** Design-to-page checklist, architecture plan, risk list, and the decisions
+requested from you (database, Steam, auth). **Result:** plan approved; PGlite, email/password
+auth chosen, Steam deferred.
+
+**Files:** `stitch_source/` (reference only, unchanged).
+
+---
+
+## Stage 2 — Foundation
+
+**Implemented:**
+- npm workspaces monorepo: `apps/web`, `apps/api`, `packages/shared`.
+- Vite + React 19 + TypeScript + Tailwind 3.4 configured with the exact Stitch theme.
+- Design system primitives: buttons, inputs, selects, textareas, modal with focus trap and
+  Escape handling, toasts, skeletons, empty/error states, image fallback, status badges.
+- App shell matching Stitch: floating capsule nav, neon atmosphere (rain canvas, cursor glow,
+  skyline, bloom, flicker, wet-asphalt gradient), mobile dock, global search modal, skip link.
+- Fastify foundation: env loading, CORS, cookie signing, rate limiting, central error handler,
+  Zod validation, health endpoint.
+- Database foundation: Drizzle schema, embedded PostgreSQL client, a real SQL migration
+  runner with `schema_migrations`, and two migrations.
+
+**Files (main):** `package.json`, `tsconfig.base.json`, `apps/web/tailwind.config.cjs`,
+`apps/web/src/styles.css`, `apps/web/src/components/*`, `apps/api/src/app.ts`,
+`apps/api/src/db/*`, `packages/shared/src/index.ts`.
+
+**Tests:** `npm run typecheck` (all workspaces) and the web production build. Migration
+`001_init.sql` applied successfully. **Result:** pass.
+
+---
+
+## Stage 3 — Core collection
+
+**Implemented:**
+- Session auth: Argon2id hashes, hashed 256-bit session tokens in the database, signed
+  httpOnly cookies, login/register/logout/me, protected routes.
+- Dashboard endpoint with SQL aggregates and all home sections (currently playing, recently
+  updated, recently added, completed, needs confirmation, next adventure, latest news).
+- Game Vault API: list with search/status/genre/favorite filters and four sorts, genres list,
+  create, read, update, delete, all user-scoped, duplicate rejection by normalised title or
+  Steam app id.
+- Steam Store metadata provider with caching and graceful failure.
+- Seed: 15 records with official Steam metadata and the exact supplied personal history.
+- UI: Home dashboard, Vault (grid/list, filters, add-via-catalog, manual form, edit, delete
+  confirmation), Details page (hero, cover, media, trailer, news, personal record + editing).
+
+**Seed integrity:** 15 records, 2 confirmed completed, 1 playing (55 h), 12 awaiting
+confirmation, total recorded playtime 155 h. Sekiro NG+4/no-prosthetics noted; Where Winds Meet
+Level 88/55 h noted; Elden Ring boss notes; RDR2 100+ h and favorite. No invented ratings,
+dates or platforms.
+
+**Tests:**
+| Test | Result |
+| --- | --- |
+| Seed run | 15 inserted, re-runnable with conflict preservation |
+| Login with demo account | 200 + session cookie |
+| Unauthenticated dashboard | 401 |
+| Protected route while logged out | redirected to `/login` |
+| Add game via Steam catalog (Hades II) | created with real metadata |
+| Edit record (43 h, 8.5, favorite, notes) | persisted, verified through API |
+| Delete with confirmation | removed, API returns 0 matches |
+| Duplicate title create | 409 with existing game id |
+| Rating = 99 | 400 with field error |
+| Global search → game details | navigated correctly |
+
+**Limitations:** Steam ownership/import deferred; no password reset.
+
+---
+
+## Stage 4 — Signature universe (3D galaxy)
+
+**Implemented:** A genuine React Three Fiber galaxy, lazy-loaded in its own chunk.
+
+First version (verified): planets per game, orbital ring for playing, glow for completed,
+starfield, nebula sprites, camera controls, legend, list fallback, reduced-motion handling.
+
+**Redesign delivered after your cinematic/holographic brief:**
+
+| Brief | Implementation |
+| --- | --- |
+| Deep cinematic galaxy | 12 layered procedural nebula clouds (6 on low power), distant galaxy glows, 5,200 stars (2,400 low power), 700 drifting dust particles, asteroid belts, atmospheric fog, additive bloom layers |
+| Planet identity | Seeded procedural surface textures per game (value-noise fBm), bump maps, atmosphere shells, cloud layers, unique sizes/colours; artistic identities for Sekiro (crimson volcanic), RDR2 (earth + clouds), Elden Ring (golden), Ghost of Tsushima (warm red earth), Where Winds Meet (jade ice) |
+| Galaxy structure | Genre-based orbital systems (Open Worlds, Storyline, Velocity, Realms & RPG, Frontier) spread across the galaxy, each with its own sun, an individual holographic orbit per planet, asteroid belts, system labels and depth perspective |
+| Status without colour alone | Completed = golden double halo; Playing = twin animated rings + orbiting moon; Played/unconfirmed = neutral diamond beacon; Wishlist = dashed violet orbit; Backlog = bare subdued world. Legend explains each |
+| Holographic interface | HUD frame, corner brackets, animated scan line, grid, live indicator, sector labels, target-lock panel with artwork/status/playtime/rating/details link, selection wireframe outline, hover name tag |
+| Interactions | Hover brighten + outline + label; click selection; damped camera focus on the planet; "Galaxy" button returns the camera to overview while preserving selection; clear-selection control; OrbitControls drag/zoom |
+| Responsive & accessible | Automatic list fallback under 768 px or without WebGL, low-power rendering mode, reduced-motion disables autorotation, planet spin, dust drift and HUD scan animations; legend and panel text mirror all visual states |
+
+**Files:** `apps/web/src/universe/GalaxyScene.tsx`, `planetTextures.ts`, `galaxy.ts`,
+`apps/web/src/pages/UniversePage.tsx`, `apps/web/src/styles.css`.
+
+**Tests:** Web typecheck, production build, rendered in-browser on both dev and production
+preview. Production console: **zero errors** (one upstream Three.js Clock deprecation warning
+from drei). Orbit HUD, system labels, rings, halos, diamond beacons, nebulae and asteroid belts
+visually verified in screenshots. **Limitation:** canvas pointer interactions (hover/click) can
+not be driven by the available browser automation; they were code-reviewed and render-verified,
+not clicked by a robot.
+
+**Bundle:** 3D chunk 954 kB raw / 253 kB gzip, loaded only when the galaxy opens; main app
+460 kB / 130 kB gzip.
+
+---
+
+## Stage 5 — Integrations
+
+**Implemented:**
+- Steam Store catalog search (official key-less API, cached, owned-flag merge, explicit 502
+  error when unreachable).
+- News aggregation: Steam News API for every library app id + five working RSS feeds
+  (PC Gamer, Eurogamer, Rock Paper Shotgun, Gematsu, VG247; IGN was tested and returned 403,
+  so it is excluded). XML parsing, HTML/BBCode cleaning, image extraction, category
+  heuristics, library-title matching, http(s)-only URL validation, dedupe by external id,
+  upsert caching, pruning, in-flight mutex, stale indicator.
+- Transmission UI: search, category chips, library/bookmark filters, per-user bookmark
+  toggles, refresh with error reporting, and honest empty/loading/error states.
+
+**Tests:** First refresh returned **288 real articles, 0 source errors**. News search for
+"Helldivers" returned matching stored articles. Bookmark add/remove verified with toast and
+`?bookmarked=true` API count (1 → 0). Stale flag false after refresh.
+
+**Steam account integration:** deferred at your request. No fake connect UI exists. Requires
+your Steam Web API key and a public profile when you want it.
+
+---
+
+## Stage 6 — Testing & refinement
+
+**Automated/structural:** `npm run typecheck` passes for shared, API and web. Production web
+build succeeds. Drizzle SQL migrations apply and persist across API restarts (data survived
+multiple restarts during development).
+
+**Functional (browser + API):** auth, route protection, dashboard, seed, vault CRUD, catalog
+search, duplicate/validation handling, global search, news aggregation/search/bookmarking,
+logout/login. All passed.
+
+**Visual:** Home, Vault, Details, Transmission and Universe screenshots reviewed; Universe
+redesigned against the brief; Home hero overlay rebalanced; high-resolution Steam library hero
+art adopted via migration `002_hero_assets.sql`.
+
+**Production console:** no errors on the Universe screen in the built app.
+
+---
+
+## Known limitations
+
+1. Steam account linking/import is deferred (your choice).
+2. Local embedded PostgreSQL only; a hosted PostgreSQL driver is not wired.
+3. 3D pointer interactions cannot be automated in this harness.
+4. Steam artwork is hotlinked from the official CDN and needs internet; fallbacks are shown.
+5. No password reset, email verification, notifications page, Trophy Room or My Journey page
+   (the latter Stitch concepts are folded into the V1 features rather than faked).
+6. Trailers are only embedded when you add a YouTube/Vimeo URL; seeded games show an honest
+   empty state with a Steam link.
+7. Nothing was deployed or published.
+
+## What is required from you
+
+- **Steam (when you want Feature 5):** a Steam Web API key and a public Steam profile.
+- **Deployment (only with your approval):** a hosting target and, if you want a managed
+  PostgreSQL server, a connection string.
+- Optional: a trailer URL per game, and any corrections to the seeded personal records from the
+  Vault edit form.
+
+---
+
+# Update 2 — 2026-12-20
+
+## Collection refresh
+
+**Implemented:** The approved 26-entry completed list (the brief said 27 but listed 26) and the
+4 played / 7 wishlist records were applied with a transactional, idempotent script.
+
+- 11 existing records changed to completed (including Where Winds Meet); Resident Evil 4 kept
+  its unconfirmed status and received a progress note because it had no notes.
+- 22 records added: 12 completed, 3 played-unconfirmed, 7 wishlist.
+- Final collection: **37 records** → 26 completed · 4 played-unconfirmed · 7 wishlist.
+- A second run reports **0 updates / 0 inserts**, proving idempotency.
+- Notes, ratings, dates, metadata and favorites on existing records were never overwritten.
+  Nothing was deleted.
+- Metadata came from the official Steam Store API for 20 of 22 new records. Uncharted: The
+  Lost Legacy has no standalone Steam page (it shares the Legacy of Thieves collection with
+  Uncharted 4), so it stores no Steam app id but uses the collection artwork. Grand Theft Auto VI
+  has no Steam listing, so it is a clean wishlist record with a designed fallback.
+- Need for Speed: Most Wanted resolves to the 2012 Criterion edition, the only one listed on
+  Steam; the record is editable if you meant the 2005 original.
+
+**Files:** `apps/api/src/collection-update-data.ts`, `apps/api/src/collection-update.ts`,
+`package.json`, `apps/api/package.json`.
+
+## Seasonal atmosphere
+
+**Implemented:**
+- Migration `003_user_settings.sql` + Drizzle `userSettings` model.
+- `GET/PATCH /api/settings/season` with Zod validation, user scoping and defaults.
+- Shared season types, regional presets (northern, southern, tropical monsoon), an editable
+  12-month map and a pure `resolveSeason` function.
+- `SeasonalProvider` with optimistic, server-persisted updates.
+- A single-canvas particle engine for snow, rain, sakura, leaves and summer fireflies, with
+  intensity-scaled counts, mobile reduction, DPR cap, hidden-tab pause, static reduced-motion
+  frames and no pointer interception.
+- Seasonal tint layer, restrained rainy-season lightning, and a header season control plus a
+  full settings modal (mode, preview chips, intensity, effects toggle, region calendar).
+- Subtle seasonal particles and lighting inside the 3D galaxy, with raycasting disabled.
+
+**Tests:**
+| Test | Result |
+| --- | --- |
+| Settings defaults for a new user | northern auto calendar returned |
+| PATCH manual/spring/high | persisted and read back |
+| Invalid intensity | 400 with field error |
+| Unauthenticated settings | 401 |
+| UI winter auto (December) | snow + winter icon |
+| UI spring / rainy preview | sakura / rain rendered, persisted |
+| Intensity high | persisted |
+| Restore automatic + medium | persisted |
+| 3D galaxy seasonal particles | rendered; planets and HUD unaffected |
+| Typecheck all workspaces / production build | pass |
+
+**Limitations:** Seasons are calendar-based, not weather-based. Browser reduced-motion was
+respected in code and CSS but could not be toggled in the test browser. The seasonal settings
+design was approved through the conversation because no Stitch screen exists for it.
+
+**Files:** `packages/shared/src/index.ts`, `apps/api/src/db/schema.ts`,
+`apps/api/src/db/migrations/003_user_settings.sql`, `apps/api/src/routes/settings.ts`,
+`apps/api/src/app.ts`, `apps/web/src/season/*`, `apps/web/src/components/Atmosphere.tsx`,
+`AppShell.tsx`, `Navigation.tsx`, `apps/web/src/pages/UniversePage.tsx`,
+`apps/web/src/universe/GalaxyScene.tsx`, `SeasonalGalaxyParticles.tsx`, `galaxy.ts`,
+`apps/web/src/lib/useMediaQuery.ts`, `styles.css`.
+
+---
+
+# Update 3 — 2026-12-20: Anime & Manga expansion
+
+## Implemented
+- **Database:** migration `006_anime_manga.sql` adds `anime`, `manga`, `media_links`,
+  `metadata_cache` and a `media_type` column on `news_articles`. Anime and manga are fully
+  separate from games. Migration `005_re_requiem_cover.sql` fixed the missing Resident Evil
+  Requiem cover (its Steam portrait asset is a 404; the working library hero is used).
+- **Metadata:** AniList GraphQL provider for anime and manga with persistent caching,
+  rate-limit backoff, aliases for matching, studios, formats, episode/chapter counts, staff
+  roles and trailers. Jikan was considered but is not wired yet.
+- **Import:** 115 completed anime + 4 plan-to-watch + 5 manga, exact supplied titles
+  preserved. After the rate-limit retry/enrichment pass, 106 of 119 anime and all 5 manga have
+  metadata; the remaining 13 are flagged for review rather than guessed.
+- **Universal media search:** `GET /api/media/search?type=game|anime|manga&q=` and
+  `GET /api/media/details` share one response contract; game search reuses the Steam provider.
+- **Anime section:** Anime nav item, Anime/Manga switch, search, status filters, favorites,
+  statistics, add-via-AniList with preview, manual entry, full edit/remove, details pages,
+  progress, ratings, notes, rewatch/volume fields and adaptation links.
+- **Anime Universe:** Game/Anime switch inside My Universe. The game galaxy is untouched.
+  Anime is grouped into three status orbits with one orbit per planet and genre-coloured
+  paths, plus selection, camera focus, zoom, legend counts and a list fallback.
+- **Transmission:** three tested anime feeds (Anime News Network, MyAnimeList News, Anime
+  Corner), media-type storage and an All / Gaming / Anime filter. Gaming news is preserved.
+
+## Tests
+| Test | Result |
+| --- | --- |
+| Migration + import | 119 anime (115 completed, 4 plan) · 5 manga |
+| Idempotent re-run | 0 inserted, 76 metadata enrichments, 13 still flagged |
+| Anime list/detail APIs | 200, user-scoped |
+| Manga list API | 5 records with authors/chapter counts |
+| Shared media search (anime/manga/game) | real AniList/Steam results |
+| Add anime through the UI | Frieren added with cover and 28 episodes, then removed |
+| Manga tab | Tokyo Revengers, One Piece rendered |
+| Game ↔ Anime universe switch | both scenes render, game scene preserved |
+| Anime 3D galaxy | 115 completed / 0 watching / 4 plan rendered |
+| Transmission All/Gaming/Anime | anime filter shows anime sources; 74 anime + 126 gaming cached |
+| Typecheck all workspaces / production build | pass |
+
+## Limitations
+- 13 titles flagged for review (ambiguous or not found on AniList).
+- Jikan fallback not implemented; metadata refresh from the UI is not implemented.
+- Completed anime episodes watched are only filled when the total was known at import time.
+- 3D pointer selection was render-verified, not automated.
+
+## Files
+`packages/shared/src/index.ts` · `apps/api/src/db/schema.ts` ·
+`apps/api/src/db/migrations/005_re_requiem_cover.sql`, `006_anime_manga.sql` ·
+`apps/api/src/providers/anilist.ts` · `apps/api/src/anime-import.ts`, `anime-import-data.ts` ·
+`apps/api/src/routes/anime.ts`, `manga.ts`, `media.ts`, `news.ts`, `app.ts` ·
+`apps/api/src/lib/serializers.ts`, `text.ts` · `apps/api/src/news/aggregator.ts` ·
+`apps/web/src/pages/AnimePage.tsx`, `MediaDetailsPage.tsx`, `AnimeUniverse.tsx`,
+`UniversePage.tsx`, `TransmissionPage.tsx` · `apps/web/src/components/media/MediaForms.tsx`,
+`AddMediaModal.tsx` · `apps/web/src/universe/AnimeGalaxyScene.tsx` · navigation and shell.
+
+---
+
+# Update 4 — 2026-12-20: cross-media Home, journey totals and genre universe
+
+## Implemented
+- **Home is cross-media:** multiverse totals (37 games + 119 anime), combined confirmed count,
+  cross-media telemetry, anime highlight cards, anime news labelled in Transmission, and a
+  combined recent list of games and anime. The empty “NO ACTIVE ORBIT” chip was replaced with
+  multiverse counts.
+- **Entertainment journey:** your logged totals (Anime ~2,650 h, Games ~516 h*) are stored in
+  `user_settings` and shown on Home, with a footnote clarifying that the vault itself records
+  155 h of game playtime and 2,096 anime episodes.
+- **Completed-anime progress:** migration `007_cross_media_scores.sql` set `episodes_watched`
+  to the known episode total for completed anime (2,096 episodes overall).
+- **Anime Universe:** rebuilt from status orbits into **genre-based solar systems** (six largest
+  primary genres plus “Other Genres”), each with its own sun and an individual orbit per title.
+  Each genre system draws a static concentric orbit ring per planet around its sun; orbit lines
+  are kept subtle (low opacity, fine stroke) and brighten for the focused planet. Scene
+  auto-rotation is off so orbits never appear to spin; planets revolve counter-clockwise at
+  individual speeds (inner faster) and spin on their axis with a procedural surface map; focus
+  tracking follows the moving planet (reduced-motion keeps them still).
+  The old “WATCHING ORBIT / COMPLETED ORBIT” systems are gone; status is still shown by the
+  golden halo, cyan rings, dashed violet orbit and review marker, with a status-shape legend.
+- **External scores:** AniList average scores for 106 anime and Metacritic (via Steam) for 20
+  games, stored in separate `external_score` columns and shown on detail pages. Personal
+  ratings are never overwritten.
+- **Global search:** now searches anime and manga alongside games, with typed sections.
+- **Missing anime artwork:** records without a cover render a designed fallback built from
+  their own title (initials + genre gradient) instead of an empty image.
+
+## Tests
+| Test | Result |
+| --- | --- |
+| Migration 007 | applied; 2,096 episodes logged |
+| Home dashboard | 156 worlds · 37 games · 119 anime · 141 confirmed · 2,650 h / 516 h |
+| Anime genre universe | ACTION, DRAMA, ROMANCE, OTHER GENRES systems rendered |
+| Global search “Naruto” | Anime section with the matching record |
+| Missing-cover record (Boruto) | title-based fallback + Review badge |
+| External scores | 106 anime · 20 games |
+| Typecheck all workspaces / production build | pass |
+
+## Limitations
+- 13 anime remain unmatched on AniList and use the designed fallback.
+- Steam's review endpoint returned HTML, so only Metacritic-covered games received a score.
+- External scores are community metrics, not personal ratings.
+- 3D pointer selection is render-verified, not automated.
+
+## Files
+`packages/shared/src/index.ts` · `apps/api/src/db/schema.ts` ·
+`apps/api/src/db/migrations/007_cross_media_scores.sql` · `apps/api/src/routes/dashboard.ts` ·
+`apps/api/src/lib/serializers.ts` · `apps/api/src/media-ratings.ts` · `apps/api/src/providers/anilist.ts` ·
+`apps/web/src/pages/HomePage.tsx`, `AnimeUniverse.tsx`, `AnimePage.tsx`, `MediaDetailsPage.tsx`,
+`GameDetailsPage.tsx` · `apps/web/src/universe/AnimeGalaxyScene.tsx` ·
+`apps/web/src/components/SearchModal.tsx`, `ImageWithFallback.tsx`.
+
+---
+
+# Update 5 — 2026-12-21: Anime Universe rebuilt from the Game Universe reference
+
+## Implemented
+- **New `universe/animeGalaxy.ts`:** anime equivalents of `galaxy.ts` — `ANIME_STATUS_META`,
+  `ANIME_SYSTEMS` (Action & Adventure, Comedy, Drama, Romance, Other Genres with the same
+  centers/rings as the game systems), `animeSystemKey` / `systemForAnime`, `animeIdentity`
+  (genre-family palettes + named identities for iconic titles) and `buildAnimeGalaxyLayout`
+  (one unique orbit per title, status-ranked ordering, per-planet angular and spin speeds).
+- **Shared procedural planet engine:** `planetTextures.ts` now accepts any `{ id, title }`
+  subject, so anime planets use the same seeded surface map, bump map and cloud textures as
+  game planets.
+- **`AnimeGalaxyScene.tsx` rewritten on the game scene:** identical nebulae, dust field,
+  asteroid belts, pulsing star cores, subtle orbit rings (0.016 wide at 16% opacity, brightening
+  to 34% for the focused world), textured planets, atmospheric rim, selection/hover outlines,
+  completed double golden halo, watching twin rings + orbiting moon, plan dashed violet orbit,
+  review diamond beacon, and the same camera framing (`[0, 12, 26]`, fov 55, focus clamp 4–7.5).
+- **Motion:** unlike the game scene's auto-rotating camera, the anime camera stays static so
+  orbit lines never appear to spin; planets revolve counter-clockwise around their genre sun at
+  individual speeds and spin on their axes. `FocusController` follows a focused planet's live
+  position while it orbits.
+- **`AnimeUniverse.tsx` rebuilt on the Universe page layout:** HUD frame (grid, scanline, corner
+  brackets, status labels), `AnimeInfoPanel` (progress, rating, genre system, Open details,
+  Galaxy return), Genre Solar Systems guide with counts, Legend, Collection Signal, selection
+  strip and list view. `AnimeStatusPill` and `AnimeListCard` reuse the reference styling.
+
+## Tests
+| Test | Result |
+| --- | --- |
+| Genre buckets | Action & Adventure 30 · Comedy 41 · Drama 26 · Romance 8 · Other Genres 14 |
+| 3D render (browser) | 5 genre systems with textured planets, subtle orbit rings, belts and suns |
+| HUD + sidebars | ANIME UNIVERSE · 119 WORLDS; guide counts 30/41/26/8/14; Legend + Collection Signal |
+| Camera | static overview at `[0, 12, 26]` target `[0, 0, 0]`; autoRotate false |
+| Game Universe | untouched; still renders with shared `planetTextures` |
+| Typecheck / production build | pass |
+
+## Limitations
+- 3D pointer selection and the moving-planet focus camera are code-verified, not automated.
+- Planet identity palettes are presentation grouping only; stored genres are unchanged.
+
+## Files
+`apps/web/src/universe/animeGalaxy.ts` (new) · `apps/web/src/universe/AnimeGalaxyScene.tsx` ·
+`apps/web/src/universe/planetTextures.ts` · `apps/web/src/pages/AnimeUniverse.tsx` ·
+`README.md` · `docs/IMPLEMENTATION_REPORT.md`.
+
+---
+
+# Update 6 — 2026-12-21: 3D city Home hero, in-hero seasonal layer, confirmed statistics
+
+## Implemented
+- **Fully 3D Home hero:** `apps/web/src/components/HeroCityScene.tsx` (lazy-loaded React Three
+  Fiber scene) replaces the static hero artwork with a cyberpunk city: 70-96 towers in a
+  receding avenue, one instanced window mesh with per-window colours, instanced rooftop caps
+  and neon spines/bands, canvas-drawn neon signs, animated traffic light streaks, street lamps,
+  two rooftop searchlights, a distant mega-tower, horizon haze, flickering pink/blue neon
+  light pools and pulsing pink/cyan/violet point lights over a reflective street. Camera at
+  `[0, 5, 19]` looking at the skyline, with damped pointer parallax and an idle sway.
+- **Seasonal particles inside the hero:** the existing `SeasonalParticles` engine is reused
+  (no new system) via two new optional props, `contained` (size to the parent hero instead of
+  the viewport) and `density` (0.35). The global seasonal atmosphere is unchanged.
+- **Confirmed statistics:** the hero and telemetry now lead with the confirmed collection
+  (26 completed games · 115 completed anime · 141 confirmed worlds · 0 in progress), all read
+  from `/api/dashboard`. The 37-game / 119-anime totals are no longer presented as confirmed.
+- **Entertainment hours reviewed:** anime is labelled *logged* (2,650 h) and games *estimated*
+  (516 h), with the note "Game hours are an estimate, not measured playtime. Your vault records
+  155 h of tracked game playtime." Episode progress reads "2,096+ logged · 12 titles have no
+  known episode count" (new `animeStats.episodesUnknownTitles` in the dashboard contract),
+  so it is never presented as fully verified.
+- **Performance:** the scene is its own lazy chunk, one `InstancedMesh` per repeated detail,
+  DPR capped, low-power mobile counts, reduced-motion freezes all animation, and the pointer
+  listeners are skipped for coarse pointers or reduced motion.
+
+## Tests
+| Test | Result |
+| --- | --- |
+| Desktop render (1440/1100 layout via iframe) | city, signs, neon spines and windows visible; text readable |
+| Mobile render (734 px viewport) | low-power city renders; heading, chips, paragraph and buttons readable |
+| Statistics vs database | dashboard returns games 26 completed · anime 115 completed · 141 confirmed |
+| Journey values | anime 2,650 h logged · games 516 h estimated · vault 155 h · 2,096+ episodes · 12 unknown |
+| Seasonal hero canvas | mounted at hero size (685×378 CSS) with clipped, non-interactive particles |
+| Frame rate | ~60 fps on the test viewport |
+| Hero navigation | "Enter 3D Galaxy" navigates to /universe |
+| Typecheck / production build | pass |
+
+## Limitations
+- Windows, signs and traffic are stylised, not a literal city map.
+- Pointer parallax is skipped on touch devices and reduced motion.
+- The hero 3D scene is render-verified; no automated visual regression test exists.
+
+## Files
+`apps/web/src/components/HeroCityScene.tsx` (new) · `apps/web/src/pages/HomePage.tsx` ·
+`apps/web/src/season/SeasonalParticles.tsx` · `apps/web/src/styles.css` ·
+`packages/shared/src/index.ts` · `apps/api/src/routes/dashboard.ts` · `README.md` ·
+`docs/IMPLEMENTATION_REPORT.md`.

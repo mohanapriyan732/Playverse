@@ -1,0 +1,566 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PLAYVERSE — Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'midnight': '#080817',
+        'secondary-bg': '#151329',
+        'vice-pink': '#FF3CAC',
+        'on-vice-pink': '#080817',
+        'electric-cyan': '#00D9FF',
+        'on-electric-cyan': '#080817',
+        'violet': '#8B5CF6',
+        'on-violet': '#080817',
+        'sunset-coral': '#FF805D',
+        'on-sunset-coral': '#080817',
+        'text-primary': '#F4F2FF',
+        'surface': '#080817',
+        'on-surface': '#F4F2FF',
+        'surface-container-low': '#0F0E20',
+        'surface-container': '#151329',
+        'surface-container-high': '#1E1B36',
+        'surface-container-highest': '#2A264A',
+        'on-surface-variant': '#C7C4DA',
+        'outline': '#5D5D6F',
+        'outline-variant': '#2F2F40',
+        'primary': '#FF3CAC',
+        'on-primary': '#080817',
+        'primary-container': '#63003E',
+        'on-primary-container': '#FFD8E6',
+        'secondary': '#00D9FF',
+        'on-secondary': '#080817',
+        'secondary-container': '#003641',
+        'on-secondary-container': '#AEECFF',
+        'tertiary': '#8B5CF6',
+        'on-tertiary': '#080817',
+        'tertiary-container': '#3C0091',
+        'on-tertiary-container': '#E9DDFF',
+        'success': '#22C55E',
+        'on-success': '#080817',
+        'warning': '#F59E0B',
+        'on-warning': '#080817',
+        'error': '#EF4444',
+        'on-error': '#080817',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.7px', fontWeight: '700' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.6px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '260ms',
+        'orbital-drift': '450ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'orbital-drift': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'orbital-drift': 'cubic-bezier(0.4, 0, 0.2, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes vice-flicker {
+      0%, 91%, 93%, 95%, 100% { opacity: 1; }
+      92% { opacity: 0.72; }
+      94% { opacity: 0.85; }
+    }
+    @keyframes vice-lightning {
+      0%, 94%, 97%, 100% { opacity: 0; }
+      95% { opacity: 0.14; }
+      96% { opacity: 0.04; }
+    }
+    .vice-neon-flicker { animation: vice-flicker 9s infinite; }
+    .vice-bloom-pink { box-shadow: 0 0 24px rgba(255, 60, 172, 0.18); }
+    .vice-bloom-cyan { box-shadow: 0 0 24px rgba(0, 217, 255, 0.16); }
+    .vice-lightning-layer { animation: vice-lightning 16s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .vice-neon-flicker, .vice-lightning-layer { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[1024px] antialiased selection:bg-vice-pink selection:text-on-vice-pink" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Vice City Atmospheric Nighttime Backdrop (High-Pink GTA 6 Vibe) -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+    <div class="absolute -top-36 -left-24 w-[460px] h-[460px] rounded-full bg-vice-pink opacity-20 blur-3xl"></div>
+    <div class="absolute top-1/4 -right-28 w-[420px] h-[420px] rounded-full bg-sunset-coral opacity-15 blur-3xl"></div>
+    <div class="absolute top-2/3 left-1/3 w-96 h-96 rounded-full bg-vice-pink opacity-10 blur-3xl"></div>
+    <div id="cursor-neon-glow" class="hidden md:block absolute w-80 h-80 -translate-x-1/2 -translate-y-1/2 rounded-full bg-vice-pink opacity-15 blur-3xl transition-transform duration-orbital-drift"></div>
+    <!-- Wet Asphalt Horizon Reflections -->
+    <div class="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-primary-container/35 via-surface/20 to-transparent"></div>
+    <div class="absolute bottom-4 left-1/4 w-96 h-16 rounded-full bg-vice-pink opacity-20 blur-2xl"></div>
+    <div class="absolute bottom-2 right-1/4 w-80 h-16 rounded-full bg-sunset-coral opacity-15 blur-2xl"></div>
+    <!-- Distant City Silhouette -->
+    <svg viewBox="0 0 1440 160" preserveAspectRatio="none" class="absolute bottom-0 inset-x-0 w-full h-36 opacity-15 text-primary-container fill-current">
+      <path d="M0,160 L0,115 L38,115 L38,78 L68,78 L68,108 L105,108 L105,52 L145,52 L145,96 L185,96 L185,68 L220,68 L220,120 L275,120 L275,40 L315,40 L315,88 L360,88 L360,112 L420,112 L420,64 L465,64 L465,102 L525,102 L525,35 L568,35 L568,94 L620,94 L620,118 L690,118 L690,56 L735,56 L735,98 L795,98 L795,74 L840,74 L840,112 L910,112 L910,44 L958,44 L958,96 L1020,96 L1020,66 L1075,66 L1075,108 L1145,108 L1145,48 L1195,48 L1195,92 L1260,92 L1260,72 L1315,72 L1315,114 L1380,114 L1380,84 L1440,84 L1440,160 Z"></path>
+    </svg>
+    <canvas id="vice-rain-canvas" class="w-full h-full block"></canvas>
+  </div>
+
+  <!-- Shared Floating Capsule Navigation -->
+  <header class="sticky top-0 z-40 px-gutter-md lg:px-gutter-xl pt-gutter-md pb-gutter-sm">
+    <div class="max-w-[1360px] mx-auto flex items-center justify-between gap-gutter-md px-gutter-md py-gutter-sm rounded-full bg-surface-container/85 backdrop-blur-md border border-vice-pink/40 vice-bloom-pink">
+      <!-- Brand Mark -->
+      <a href="../home/Home.html" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-vice-pink rounded-full pr-gutter-xs">
+        <span class="vice-neon-flicker vice-bloom-pink inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary-container border border-vice-pink text-on-primary-container">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">planet</span>
+        </span>
+        <span data-design-text-token="title-md" class="font-display text-title-md text-on-surface tracking-tight">PLAYVERSE</span>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav aria-label="Primary navigation" class="hidden xl:flex items-center gap-gutter-xs">
+        <a href="../home/Home.html" aria-current="page" class="px-gutter-md py-gutter-xs rounded-full bg-primary-container border border-vice-pink text-on-primary-container font-label text-label-md whitespace-nowrap">
+          <span data-design-text-token="label-md">Home</span>
+        </a>
+        <a href="../my-universe/MyUniverse.html" class="px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+          <span data-design-text-token="label-md">My Universe</span>
+        </a>
+        <a href="../game-vault/GameVault.html" class="px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Game Vault</span>
+        </a>
+        <a href="#next-adventure" class="px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Next Adventure</span>
+        </a>
+        <a href="#transmission" class="px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Transmission</span>
+        </a>
+        <a href="#trophy-room" class="px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+          <span data-design-text-token="label-md">Trophy Room</span>
+        </a>
+        <a href="#my-journey" class="px-gutter-md py-gutter-xs rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-md whitespace-nowrap transition-colors duration-state-change">
+          <span data-design-text-token="label-md">My Journey</span>
+        </a>
+      </nav>
+
+      <!-- Global Actions -->
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <button id="open-search-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Global game search" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-high border border-outline-variant text-on-surface hover:border-vice-pink hover:text-vice-pink transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+        </button>
+
+        <button id="notif-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-9 h-9 rounded-full bg-surface-container-high border border-outline-variant text-on-surface hover:border-vice-pink hover:text-vice-pink transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">notifications</span>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-vice-pink"></span>
+        </button>
+
+        <a href="#player-dna" class="inline-flex items-center gap-gutter-xs pl-1 pr-gutter-sm py-1 rounded-full bg-surface-container-high border border-outline-variant hover:border-vice-pink transition-colors duration-state-change">
+          <img src="images/image_1.png" alt="Gamer profile" class="w-7 h-7 rounded-full object-cover">
+          <span data-design-text-token="label-md" class="hidden sm:inline font-label text-label-md text-on-surface">Commander</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 max-w-[1360px] mx-auto px-gutter-md lg:px-gutter-xl pt-gutter-md pb-28 xl:pb-section flex flex-col gap-section">
+
+    <!-- Cinematic Hero + Active Orbit -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+      <!-- Primary Welcome Stage -->
+      <div class="lg:col-span-8 relative overflow-hidden rounded-xl border border-vice-pink/60 bg-surface-container min-h-[380px] flex flex-col justify-end p-gutter-lg lg:p-gutter-xl vice-bloom-pink">
+        <img src="images/image_2.png" alt="Where Winds Meet atmospheric landscape" class="absolute inset-0 w-full h-full object-cover opacity-55">
+        <div class="vice-lightning-layer absolute inset-0 bg-vice-pink pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-tr from-surface via-primary-container/60 to-vice-pink/25"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/75 to-transparent"></div>
+        <div class="relative z-10 flex flex-col gap-gutter-md max-w-2xl">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span data-design-text-token="label-md" class="px-gutter-md py-gutter-xs rounded-full bg-primary-container border border-vice-pink text-on-primary-container font-label text-label-md">ACTIVE ORBIT · WHERE WINDS MEET</span>
+            <span data-design-text-token="label-md" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-high/90 border border-vice-pink/40 text-on-surface-variant font-label text-label-md tabular-nums">LV. 88 · 55 HRS</span>
+          </div>
+          <h1 data-design-text-token="display-lg" class="font-display text-display-lg-mobile lg:text-display-lg text-on-surface text-balance">
+            YOUR GAMES. YOUR UNIVERSE.
+          </h1>
+          <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant text-pretty">
+            15 worlds charted across your personal cosmos. Where Winds Meet holds active orbit while Sekiro and Crimson Desert shine as completed stars.
+          </p>
+          <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+            <a href="../my-universe/MyUniverse.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="vice-bloom-pink inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-vice-pink text-on-vice-pink font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">orbit</span>
+              <span data-design-text-token="label-lg">Enter 3D Galaxy</span>
+            </a>
+            <a href="../game-vault/GameVault.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-surface-container-high/90 text-on-surface border border-vice-pink/50 font-label text-label-lg hover:border-vice-pink transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Open Game Vault</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Telemetry & Confirmation Summary -->
+      <aside class="lg:col-span-4 flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-xl bg-surface-container border border-vice-pink/40 vice-bloom-pink">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Universe Telemetry</h2>
+          <span data-design-text-token="label-md" class="vice-neon-flicker px-gutter-sm py-gutter-xs rounded-full bg-primary-container border border-vice-pink text-on-primary-container font-label text-label-md">LIVE SYNC</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-md">
+          <div class="p-gutter-md rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Charted Worlds</span>
+            <span data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile lg:text-headline-lg text-on-surface tabular-nums">15</span>
+          </div>
+          <div class="p-gutter-md rounded-lg bg-surface-container-low border border-vice-pink/40 flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Confirmed Stars</span>
+            <span data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile lg:text-headline-lg text-vice-pink tabular-nums">2</span>
+          </div>
+          <div class="p-gutter-md rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Active Orbit</span>
+            <span data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile lg:text-headline-lg text-electric-cyan tabular-nums">1</span>
+          </div>
+          <div class="p-gutter-md rounded-lg bg-surface-container-low border border-outline-variant flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Needs Confirm</span>
+            <span data-design-text-token="headline-lg" class="font-display text-headline-lg-mobile lg:text-headline-lg text-sunset-coral tabular-nums">12</span>
+          </div>
+        </div>
+
+        <div class="p-gutter-md rounded-lg bg-surface-container-high border border-vice-pink/35 flex items-center justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Steam Integration</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Connect to merge playtime &amp; trophies.</span>
+          </div>
+          <button type="button" class="shrink-0 px-gutter-md py-gutter-xs rounded-full bg-vice-pink text-on-vice-pink font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-md">Connect</span>
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Completed Stars & Boss Mastery -->
+    <section class="flex flex-col gap-gutter-lg">
+      <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+        <div>
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Completed &amp; Mastered</h2>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Confirmed completions glowing in your cosmos.</p>
+        </div>
+        <a href="../game-vault/GameVault.html" class="inline-flex items-center gap-gutter-xs text-vice-pink font-label text-label-lg hover:underline">
+          <span data-design-text-token="label-lg">View all 15 titles</span>
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+        <!-- Sekiro -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="group relative overflow-hidden rounded-xl border border-violet/60 hover:border-vice-pink bg-surface-container min-h-[340px] flex flex-col justify-between p-gutter-lg transition-colors duration-state-change">
+          <img src="images/image_3.png" alt="Sekiro: Shadows Die Twice" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-orbital-drift">
+          <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/70 to-surface/10"></div>
+
+          <header class="relative z-10 flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="px-gutter-md py-gutter-xs rounded-full bg-surface/75 backdrop-blur-md border border-violet text-on-surface font-label text-label-md">Completed · NG+4</span>
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface/75 backdrop-blur-md border border-outline-variant text-vice-pink" title="Trophy Room Featured">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">workspace_premium</span>
+            </span>
+          </header>
+
+          <div class="relative z-10 flex flex-col gap-gutter-xs pt-gutter-xl">
+            <h3 data-design-text-token="title-lg" class="font-display text-title-lg text-on-surface">Sekiro: Shadows Die Twice</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-balance">
+              No prosthetic tools run verified in Trophy Room.
+            </p>
+          </div>
+        </article>
+
+        <!-- Crimson Desert -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="group relative overflow-hidden rounded-xl border border-outline-variant hover:border-vice-pink bg-surface-container min-h-[340px] flex flex-col justify-between p-gutter-lg transition-colors duration-state-change">
+          <img src="images/image_4.png" alt="Crimson Desert" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-orbital-drift">
+          <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/70 to-surface/10"></div>
+
+          <header class="relative z-10 flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="px-gutter-md py-gutter-xs rounded-full bg-surface/75 backdrop-blur-md border border-sunset-coral/60 text-on-surface font-label text-label-md">Completed</span>
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-surface/75 backdrop-blur-md border border-outline-variant text-sunset-coral" title="Glowing Planet Active">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">auto_awesome</span>
+            </span>
+          </header>
+
+          <div class="relative z-10 flex flex-col gap-gutter-xs pt-gutter-xl">
+            <h3 data-design-text-token="title-lg" class="font-display text-title-lg text-on-surface">Crimson Desert</h3>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+              Main campaign completed and illuminated in My Universe.
+            </p>
+          </div>
+        </article>
+
+        <!-- Elden Ring (Played, Needs Confirmation + Bosses) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="group relative overflow-hidden rounded-xl border border-outline-variant hover:border-vice-pink bg-surface-container min-h-[340px] flex flex-col justify-between p-gutter-lg transition-colors duration-state-change">
+          <img src="images/image_5.png" alt="Elden Ring" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-orbital-drift">
+          <div class="absolute inset-0 bg-gradient-to-t from-surface via-surface/75 to-surface/10"></div>
+
+          <header class="relative z-10 flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="px-gutter-md py-gutter-xs rounded-full bg-surface/75 backdrop-blur-md border border-sunset-coral text-sunset-coral font-label text-label-md">Completion Unconfirmed</span>
+            <a href="../game-vault/GameVault.html" class="px-gutter-md py-gutter-xs rounded-full bg-vice-pink text-on-vice-pink font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+              <span data-design-text-token="label-md">Confirm</span>
+            </a>
+          </header>
+
+          <div class="relative z-10 flex flex-col gap-gutter-sm pt-gutter-xl">
+            <h3 data-design-text-token="title-lg" class="font-display text-title-lg text-on-surface">Elden Ring</h3>
+            <div class="flex flex-wrap gap-gutter-xs">
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-surface/75 backdrop-blur-md border border-outline-variant text-on-surface-variant font-label text-label-sm">Malenia</span>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-surface/75 backdrop-blur-md border border-outline-variant text-on-surface-variant font-label text-label-sm">Maliketh</span>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-surface/75 backdrop-blur-md border border-outline-variant text-on-surface-variant font-label text-label-sm">Mohg</span>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-0.5 rounded-full bg-surface/75 backdrop-blur-md border border-outline-variant text-on-surface-variant font-label text-label-sm">Placidusax</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Bottom Split: Next Adventure Recommendation + Transmission Feed -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+      <!-- Recommendation Candidate -->
+      <article class="lg:col-span-6 flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-xl bg-surface-container border border-vice-pink/40 vice-bloom-pink">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="px-gutter-md py-gutter-xs rounded-full bg-primary-container border border-vice-pink/50 text-on-primary-container font-label text-label-md">NEXT ADVENTURE · WISHLIST CANDIDATE</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-vice-pink">High Match</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center">
+            <div class="sm:col-span-5 h-36 rounded-md overflow-hidden border border-vice-pink/40">
+              <img src="images/image_6.png" alt="Cyberpunk 2077" class="w-full h-full object-cover">
+            </div>
+            <div class="sm:col-span-7 flex flex-col gap-gutter-xs">
+              <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Cyberpunk 2077</h3>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Suggested based on your Vice City neon aesthetic, narrative RPGs (Detroit: Become Human), and open-world mastery (RDR2, GTA V).
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline-variant">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Not yet played · Distant outer rim</span>
+          <button id="wishlist-cp-btn" type="button" class="px-gutter-md py-gutter-xs rounded-full bg-vice-pink text-on-vice-pink font-label text-label-md hover:opacity-90 transition-opacity duration-state-change">
+            <span data-design-text-token="label-md">Save to Wishlist</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Transmission Feed (Placeholder Notice) -->
+      <article class="lg:col-span-6 flex flex-col justify-between gap-gutter-md p-gutter-lg rounded-xl bg-surface-container border border-outline-variant">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-lg" class="font-headline text-title-lg text-on-surface">Transmission</h2>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm">Sample Feed · Live API Pending</span>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="p-gutter-md rounded-lg bg-surface-container-low border border-outline-variant flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-sunset-coral">FOLLOWED GAME · PLACEHOLDER</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Where Winds Meet — Seasonal Content &amp; Patch Notes</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Connect live RSS/Steam news feed to stream verified articles.</p>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant text-title-md shrink-0" aria-hidden="true">bookmark_border</span>
+            </div>
+
+            <div class="p-gutter-md rounded-lg bg-surface-container-low border border-outline-variant flex items-start justify-between gap-gutter-md">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-vice-pink">STEAM · PLACEHOLDER</span>
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Steam Account Sync Ready for Backend Verification</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Link your public Steam ID via backend proxy—never enter API keys in-browser.</p>
+              </div>
+              <span class="material-symbols-outlined text-on-surface-variant text-title-md shrink-0" aria-hidden="true">bookmark_border</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Mobile & Tablet Bottom Navigation Dock -->
+  <nav aria-label="Mobile navigation" class="xl:hidden fixed bottom-3 inset-x-3 z-40 px-gutter-sm py-gutter-xs rounded-full bg-surface-container/90 backdrop-blur-md border border-vice-pink/40 flex items-center justify-around">
+    <a href="../home/Home.html" aria-current="page" class="flex flex-col items-center gap-0.5 px-gutter-sm py-1 text-vice-pink">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">Home</span>
+    </a>
+    <a href="../my-universe/MyUniverse.html" class="flex flex-col items-center gap-0.5 px-gutter-sm py-1 text-on-surface-variant">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">planet</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">Universe</span>
+    </a>
+    <a href="../game-vault/GameVault.html" class="flex flex-col items-center gap-0.5 px-gutter-sm py-1 text-on-surface-variant">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">sports_esports</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">Vault</span>
+    </a>
+    <a href="#transmission" class="flex flex-col items-center gap-0.5 px-gutter-sm py-1 text-on-surface-variant">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">rss_feed</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">News</span>
+    </a>
+    <a href="#trophy-room" class="flex flex-col items-center gap-0.5 px-gutter-sm py-1 text-on-surface-variant">
+      <span class="material-symbols-outlined text-title-lg" aria-hidden="true">emoji_events</span>
+      <span data-design-text-token="label-sm" class="font-label text-label-sm">Trophies</span>
+    </a>
+  </nav>
+
+  <!-- Global Search Modal -->
+  <div id="search-modal" hidden class="fixed inset-0 z-50 bg-surface/80 backdrop-blur-md flex items-start justify-center pt-24 px-gutter-md">
+    <div class="w-full max-w-xl rounded-xl bg-surface-container border border-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface">Jump to Game or Planet</span>
+        <button id="close-search-btn" type="button" aria-label="Close search" class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <input id="global-search-input" type="search" placeholder="Type Sekiro, Elden Ring, Where Winds Meet..." class="w-full px-gutter-md py-gutter-sm rounded-full bg-surface-container-low border border-outline-variant text-on-surface placeholder:text-on-surface-variant focus:border-electric-cyan focus:outline-none focus-visible:ring-2 focus-visible:ring-electric-cyan text-body-md">
+      <div id="global-search-results" class="flex flex-col gap-gutter-xs max-h-64 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <script>
+    const searchBtn = document.getElementById('open-search-btn');
+    const closeSearchBtn = document.getElementById('close-search-btn');
+    const searchModal = document.getElementById('search-modal');
+    const searchInput = document.getElementById('global-search-input');
+    const searchResults = document.getElementById('global-search-results');
+    const wishlistBtn = document.getElementById('wishlist-cp-btn');
+
+    const GAMES = [
+      { title: 'Where Winds Meet', status: 'Playing · Lv. 88 · 55 hrs' },
+      { title: 'Sekiro: Shadows Die Twice', status: 'Completed · NG+4 · No prosthetics' },
+      { title: 'Crimson Desert', status: 'Completed' },
+      { title: 'Elden Ring', status: 'Played · Bosses: Malenia, Maliketh, Mohg, Placidusax' },
+      { title: 'Red Dead Redemption 2', status: 'Played · 100+ hrs · Unconfirmed' },
+      { title: 'Cyberpunk 2077', status: 'Wishlist Candidate' }
+    ];
+
+    function renderSearch(q) {
+      const term = (q || '').toLowerCase();
+      const filtered = GAMES.filter(g => g.title.toLowerCase().includes(term));
+      searchResults.innerHTML = filtered.map(g =>
+        `<a href="../game-vault/GameVault.html" class="flex items-center justify-between p-gutter-sm rounded-md bg-surface-container-low hover:bg-surface-container-high border border-outline-variant">
+          <span class="font-title text-title-md text-on-surface">${g.title}</span>
+          <span class="font-label text-label-sm text-electric-cyan">${g.status}</span>
+        </a>`
+      ).join('');
+    }
+
+    searchBtn?.addEventListener('click', () => {
+      searchModal.hidden = false;
+      renderSearch('');
+      searchInput.focus();
+    });
+    closeSearchBtn?.addEventListener('click', () => { searchModal.hidden = true; });
+    searchInput?.addEventListener('input', (e) => renderSearch(e.target.value));
+    wishlistBtn?.addEventListener('click', () => {
+      wishlistBtn.innerHTML = '<span data-design-text-token="label-md">Saved to Wishlist</span>';
+      wishlistBtn.classList.remove('bg-electric-cyan', 'text-on-electric-cyan');
+      wishlistBtn.classList.add('bg-secondary-container', 'text-on-secondary-container', 'border', 'border-electric-cyan');
+    });
+
+    // Vice City Neon Rain & Cursor Ambient Light
+    (function initViceAtmosphere() {
+      const rainCanvas = document.getElementById('vice-rain-canvas');
+      const glowEl = document.getElementById('cursor-neon-glow');
+      if (!rainCanvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const rCtx = rainCanvas.getContext('2d');
+      const isMobile = window.innerWidth < 768;
+      const count = isMobile ? 28 : 72;
+      let windX = -1.2;
+
+      function sizeRain() {
+        rainCanvas.width = window.innerWidth;
+        rainCanvas.height = window.innerHeight;
+      }
+      sizeRain();
+      window.addEventListener('resize', sizeRain);
+
+      const drops = Array.from({ length: count }, () => {
+        const depth = Math.random();
+        return {
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          len: 10 + depth * 18,
+          vy: 4.5 + depth * 6.5,
+          alpha: 0.10 + depth * 0.20,
+          color: Math.random() > 0.35 ? '#FF3CAC' : Math.random() > 0.4 ? '#FF805D' : '#00D9FF'
+        };
+      });
+
+      if (!isMobile) {
+        window.addEventListener('pointermove', e => {
+          const normX = (e.clientX / window.innerWidth) - 0.5;
+          windX = -1.2 + normX * 2.2;
+          if (glowEl) {
+            glowEl.style.left = `${e.clientX}px`;
+            glowEl.style.top = `${e.clientY}px`;
+          }
+        }, { passive: true });
+      }
+
+      function tickRain() {
+        rCtx.clearRect(0, 0, rainCanvas.width, rainCanvas.height);
+        for (let i = 0; i < drops.length; i++) {
+          const d = drops[i];
+          d.x += windX;
+          d.y += d.vy;
+          if (d.y > rainCanvas.height + 20) { d.y = -20; d.x = Math.random() * rainCanvas.width; }
+          if (d.x < -20) d.x = rainCanvas.width + 10;
+          if (d.x > rainCanvas.width + 20) d.x = -10;
+          rCtx.globalAlpha = d.alpha;
+          rCtx.strokeStyle = d.color;
+          rCtx.lineWidth = 1;
+          rCtx.beginPath();
+          rCtx.moveTo(d.x, d.y);
+          rCtx.lineTo(d.x + windX * 1.4, d.y + d.len);
+          rCtx.stroke();
+        }
+        requestAnimationFrame(tickRain);
+      }
+      tickRain();
+    })();
+  </script>
+
+
+</body></html>
