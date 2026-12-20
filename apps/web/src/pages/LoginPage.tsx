@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { AuthLayout } from '../components/AuthLayout';
+import { GoogleSignIn } from '../components/GoogleSignIn';
 import { Button, TextInput, labelClass } from '../components/ui';
 
 export function LoginPage() {
@@ -43,6 +44,17 @@ export function LoginPage() {
         </p>
       }
     >
+      <div className="flex flex-col gap-gutter-sm">
+        <GoogleSignIn />
+        <div className="flex items-center gap-2" aria-hidden="true">
+          <span className="h-px flex-1 bg-outline-variant" />
+          <span className="font-label text-label-sm uppercase tracking-widest text-on-surface-variant/70">
+            or
+          </span>
+          <span className="h-px flex-1 bg-outline-variant" />
+        </div>
+      </div>
+
       <form onSubmit={submit} className="flex flex-col gap-gutter-md">
         <label className="flex flex-col gap-1">
           <span className={labelClass}>Email</span>
@@ -80,8 +92,8 @@ export function LoginPage() {
 
       {import.meta.env.DEV && (
         <p className="mt-gutter-md rounded-md border border-outline-variant bg-surface-container-low p-gutter-sm font-body text-body-md text-on-surface-variant">
-          Demo account: <span className="text-on-surface">commander@playverse.local</span> /{' '}
-          <span className="text-on-surface">playverse123</span>
+          Local dev: sign in with your account email and password, or configure Google OAuth
+          credentials in <span className="text-on-surface">.env</span>.
         </p>
       )}
     </AuthLayout>

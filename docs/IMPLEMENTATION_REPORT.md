@@ -454,3 +454,53 @@ design was approved through the conversation because no Stitch screen exists for
 `apps/web/src/season/SeasonalParticles.tsx` · `apps/web/src/styles.css` ·
 `packages/shared/src/index.ts` · `apps/api/src/routes/dashboard.ts` · `README.md` ·
 `docs/IMPLEMENTATION_REPORT.md`.
+
+---
+
+# Update 7 — 2026-12-21: Google sign-in and Gmail account transfer
+
+## Implemented
+- **Google OAuth sign-in:** `GET /api/auth/google` starts the authorization-code flow with a
+  signed, httpOnly `pv_google_state` cookie (CSRF check), `openid email profile` scopes and
+  `prompt=select_account`; `GET /api/auth/google/callback` verifies the state, exchanges the
+  code at `oauth2.googleapis.com`, reads OpenID userinfo, and then:
+  - links the Google subject to an existing account when the verified email matches
+    (`google_sub` column, migration `008_google_auth.sql`),
+  - otherwise creates an account with an unusable random password hash,
+  - issues the normal server-side session and redirects to the web app.
+  `GET /api/auth/google/status` reports whether credentials are configured.
+- **Login UI:** a "Continue with Google" option above an "or" divider on `/login`, with the
+  Google mark, a disabled state plus explanation when OAuth is not configured, and inline
+  display of `?error=` messages returned by the callback.
+- **Gmail account transfer:** `npm run account:transfer -- <email> [name]`
+  (`apps/api/src/account-transfer.ts`) renames the collection-owning account to
+  `mohanapriyan732@gmail.com` (or merges rows when that account already exists), keeping every
+  game, anime, manga record, settings and the active session attached. Executed locally:
+  `commander@playverse.local -> mohanapriyan732@gmail.com`.
+- **Config:** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, optional `GOOGLE_REDIRECT_URI`
+  (default `http://localhost:8787/api/auth/google/callback`) in `env.ts` and `.env.example`.
+
+## Tests
+| Test | Result |
+| --- | --- |
+| Account transfer | migration 008 applied; collection intact under the Gmail account (37 games, 119 anime, 115 completed) |
+| Session after transfer | `/api/auth/me` returns mohanapriyan732@gmail.com without re-login |
+| Password login | signed out, signed back in as the Gmail account with the existing password |
+| Google status | `/api/auth/google/status` → `{ enabled: false }` without credentials |
+| Google redirect (unconfigured) | `/api/auth/google` redirects to `/login?error=Google sign-in is not configured yet.` |
+| Login page | Google option rendered (disabled), explanation shown, layout preserved |
+| Typecheck all workspaces | pass |
+
+## Limitations
+- The live Google handshake (consent screen, code exchange, callback) could not be executed
+  without real OAuth credentials; it needs a client ID/secret from Google Cloud Console with
+  the redirect URI above. Add them to `.env` and the button activates.
+- The Gmail account still uses the previous password until Google sign-in is configured; there
+  is no change-password screen yet.
+
+## Files
+`apps/api/src/routes/auth.ts` · `apps/api/src/env.ts` · `apps/api/src/db/schema.ts` ·
+`apps/api/src/db/migrations/008_google_auth.sql` (new) · `apps/api/src/account-transfer.ts` (new) ·
+`apps/web/src/components/GoogleSignIn.tsx` (new) · `apps/web/src/pages/LoginPage.tsx` ·
+`.env.example` · `package.json` · `apps/api/package.json` · `README.md` ·
+`docs/IMPLEMENTATION_REPORT.md`.

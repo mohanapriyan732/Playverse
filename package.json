@@ -16,6 +16,7 @@
     "collection:update": "npm run collection:update -w @playverse/api --",
     "anime:import": "npm run anime:import -w @playverse/api",
     "media:ratings": "npm run media:ratings -w @playverse/api",
+    "account:transfer": "npm run account:transfer -w @playverse/api --",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "build": "npm run build -w @playverse/web"
   },

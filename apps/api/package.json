@@ -11,6 +11,7 @@
     "collection:update": "tsx src/collection-update.ts",
     "anime:import": "tsx src/anime-import.ts",
     "media:ratings": "tsx src/media-ratings.ts",
+    "account:transfer": "tsx src/account-transfer.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

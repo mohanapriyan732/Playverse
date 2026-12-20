@@ -15,7 +15,7 @@ glass, Space Grotesk headlines, Inter interface text.
 | 3D universe | Three.js, React Three Fiber, drei |
 | Backend | Fastify 5, TypeScript, Zod validation, `@fastify/cookie`, CORS, rate limiting |
 | Database | PostgreSQL-compatible embedded database (PGlite) with Drizzle ORM and SQL migrations |
-| Auth | Email + password (Argon2id), server-side sessions in httpOnly signed cookies |
+| Auth | Email + password (Argon2id) or Google sign-in (OAuth 2.0), server-side sessions in httpOnly signed cookies |
 | Metadata | Steam Store API (official, key-less) |
 | News | Steam News API + public RSS feeds from established outlets |
 
@@ -63,6 +63,22 @@ On first run the seed creates a demo account and the 15-game collection:
 Register your own account from the login screen if you prefer; the seed attaches to the oldest
 existing account instead of creating the demo one.
 
+### Google sign-in (optional)
+
+The login screen shows **Continue with Google** once OAuth credentials are configured. Create
+an OAuth client in the [Google Cloud Console](https://console.cloud.google.com) (type: Web
+application) with the redirect URI `http://localhost:8787/api/auth/google/callback`, then add to
+`.env`:
+
+```
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
+```
+
+Signing in with a Google email that matches an existing account links the two, so the
+collection stays in one place. `npm run account:transfer -- you@gmail.com` moves an existing
+collection onto a Gmail account.
+
 ### Resetting local data
 
 Stop the API, delete `apps/api/.data`, then run `npm run db:migrate` and `npm run db:seed`.
@@ -91,6 +107,7 @@ This permanently deletes all local records.
 | `npm run collection:update` | Dry-run the approved collection update (`-- --apply` to commit) |
 | `npm run anime:import` | Import/enrich the anime and manga history from AniList |
 | `npm run media:ratings` | Backfill external scores (AniList / Metacritic via Steam) |
+| `npm run account:transfer` | Move the collection onto a Gmail account for Google sign-in |
 | `npm run typecheck` | TypeScript across every workspace |
 | `npm run build` | Production build of the web app |
 
@@ -237,6 +254,8 @@ npm run collection:update -- --apply  # commit in one transaction
 | GET | `/api/health` | Health check |
 | POST | `/api/auth/register`, `/login`, `/logout` | Account and session |
 | GET | `/api/auth/me` | Current session user |
+| GET | `/api/auth/google`, `/google/callback` | Google OAuth sign-in |
+| GET | `/api/auth/google/status` | Whether Google credentials are configured |
 | GET | `/api/dashboard` | Aggregated home data |
 | GET/POST | `/api/games` | List (filter/sort) or create |
 | GET/PATCH/DELETE | `/api/games/:id` | Read, edit, remove one record |
