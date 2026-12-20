@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { AuthLayout } from '../components/AuthLayout';
 import { GoogleSignIn } from '../components/GoogleSignIn';
@@ -35,14 +35,6 @@ export function LoginPage() {
     <AuthLayout
       title="Return to your universe"
       subtitle="Sign in to your collection, galaxy and transmission feed."
-      footer={
-        <p className="text-center font-body text-body-md text-on-surface-variant">
-          New here?{' '}
-          <Link to="/register" className="font-label text-label-md text-vice-pink hover:underline">
-            Chart a new universe
-          </Link>
-        </p>
-      }
     >
       <div className="flex flex-col gap-gutter-sm">
         <GoogleSignIn />
@@ -64,7 +56,7 @@ export function LoginPage() {
             required
             value={email}
             onChange={(event) => setEmail(event.target.value)}
-            placeholder="commander@playverse.local"
+            placeholder="you@example.com"
           />
         </label>
         <label className="flex flex-col gap-1">
@@ -92,8 +84,7 @@ export function LoginPage() {
 
       {import.meta.env.DEV && (
         <p className="mt-gutter-md rounded-md border border-outline-variant bg-surface-container-low p-gutter-sm font-body text-body-md text-on-surface-variant">
-          Local dev: sign in with your account email and password, or configure Google OAuth
-          credentials in <span className="text-on-surface">.env</span>.
+          Single-account deployment: sign in with Google or your account email and password.
         </p>
       )}
     </AuthLayout>

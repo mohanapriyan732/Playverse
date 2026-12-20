@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { LoginInput, RegisterInput, SessionUser } from '@playverse/shared';
+import type { LoginInput, SessionUser } from '@playverse/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/client';
 
@@ -7,7 +7,6 @@ interface AuthContextValue {
   user: SessionUser | null;
   isLoading: boolean;
   login: (input: LoginInput) => Promise<void>;
-  register: (input: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
 }
 
@@ -45,15 +44,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [queryClient],
   );
 
-  const register = useCallback(
-    async (input: RegisterInput) => {
-      const data = await api.post<{ user: SessionUser }>('/auth/register', input);
-      queryClient.clear();
-      setUser(data.user);
-    },
-    [queryClient],
-  );
-
   const logout = useCallback(async () => {
     await api.post('/auth/logout');
     queryClient.clear();
@@ -61,8 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [queryClient]);
 
   const value = useMemo(
-    () => ({ user, isLoading, login, register, logout }),
-    [user, isLoading, login, register, logout],
+    () => ({ user, isLoading, login, logout }),
+    [user, isLoading, login, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

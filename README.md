@@ -60,8 +60,9 @@ On first run the seed creates a demo account and the 15-game collection:
 - **Email:** `commander@playverse.local`
 - **Password:** `playverse123`
 
-Register your own account from the login screen if you prefer; the seed attaches to the oldest
-existing account instead of creating the demo one.
+The web app is set up for a single account: there is no registration screen (`/register`
+redirects to `/login`). The seed attaches to the oldest existing account instead of creating
+another one. The API still exposes `POST /api/auth/register` for scripted setup.
 
 ### Google sign-in (optional)
 

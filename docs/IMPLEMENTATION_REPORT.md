@@ -489,6 +489,7 @@ design was approved through the conversation because no Stitch screen exists for
 | Google status | `/api/auth/google/status` → `{ enabled: false }` without credentials |
 | Google redirect (unconfigured) | `/api/auth/google` redirects to `/login?error=Google sign-in is not configured yet.` |
 | Login page | Google option rendered (disabled), explanation shown, layout preserved |
+| Single-account UI | registration link removed, `/register` redirects to `/login`, no register page |
 | Typecheck all workspaces | pass |
 
 ## Limitations
