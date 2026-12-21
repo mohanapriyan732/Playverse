@@ -10,12 +10,21 @@ const app = Fastify({
   trustProxy: true,
 });
 
-const applied = await runMigrations();
+// Migrations are a deploy-time step for hosted databases (npm run db:migrate).
+// Locally the embedded database migrates itself on boot.
+if (!env.isHosted) {
+  const applied = await runMigrations();
+  if (applied.length) app.log.warn(`Applied migrations: ${applied.join(', ')}`);
+}
+
 await configureApp(app);
 
-if (applied.length) app.log.warn(`Applied migrations: ${applied.join(', ')}`);
-
-await app.listen({ port: env.port, host: '127.0.0.1' });
+// Same shape as Vercel's Fastify example: call listen without blocking the
+// module on top-level await.
+app.listen({ port: env.port, host: '127.0.0.1' }).catch((error) => {
+  app.log.error(error);
+  process.exit(1);
+});
 
 const shutdown = async () => {
   await app.close();

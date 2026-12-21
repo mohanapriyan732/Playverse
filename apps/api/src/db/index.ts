@@ -26,6 +26,9 @@ const pool: Pool | null = env.isHosted
       max: Number(process.env.DATABASE_POOL_MAX ?? 5),
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 15_000,
+      // A stalled connection or query must fail instead of hanging the function.
+      statement_timeout: 20_000,
+      query_timeout: 20_000,
       // Supabase terminates TLS with a chain Node does not trust by default.
       ssl: { rejectUnauthorized: false },
     })
