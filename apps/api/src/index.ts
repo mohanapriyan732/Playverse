@@ -1,4 +1,4 @@
-import { buildApp } from './app.js';
+import { buildApp } from './create-app.js';
 import { closeDatabase } from './db/index.js';
 import { runMigrations } from './db/migrator.js';
 import { env } from './env.js';
