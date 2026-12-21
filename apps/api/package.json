@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
+    "dev": "tsc -p ../../packages/shared/tsconfig.build.json && tsx watch src/index.ts",
     "start": "tsx src/index.ts",
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p ../../packages/shared/tsconfig.build.json && tsc -p tsconfig.json",
     "db:migrate": "tsx src/db/migrate-cli.ts",
     "db:seed": "tsx src/seed.ts",
     "collection:update": "tsx src/collection-update.ts",

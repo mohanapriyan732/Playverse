@@ -665,10 +665,15 @@ reproduced in a clean copy instead.
   variable that exists in the Vercel frontend project, so requests hit the frontend domain.
 
 ## Changes
-- `packages/shared/package.json` now exports `dist/index.js` / `dist/index.d.ts`, with
-  `tsconfig.build.json` emitting JS + declarations (`rootDir: src`).
-- Root `postinstall` builds the shared package, so local installs and Vercel installs both
-  produce `dist` before the API or web build.
+- `packages/shared/package.json` now points runtime `exports`/`main` at `dist/index.js` while
+  the `types` condition keeps resolving the TypeScript source. `tsconfig.build.json` emits
+  JS + declarations (`rootDir: src`).
+- The API's `dev` and `build` scripts compile `packages/shared` first, so the serverless
+  function always has a real JS module to trace. The root `postinstall` was removed: the
+  frontend install is scoped to `apps/web` and has no root TypeScript, so installs must never
+  depend on compiling shared.
+- The Vite frontend bundles the shared TypeScript source through a `resolve.alias`, so the web
+  deployment needs neither the shared `dist` build nor the root TypeScript.
 - `apps/web/src/api/client.ts` reads `VITE_API_URL` (trailing slashes stripped) and falls back
   to the relative `/api` proxy used in development.
 
@@ -677,8 +682,9 @@ reproduced in a clean copy instead.
 | --- | --- |
 | Plain Node resolution of `@playverse/shared` from `apps/api` | resolves to `packages/shared/dist/index.js` (31 exports) |
 | Running API routes after the change | `/api/profile`, `/api/dashboard` (37 games), `/api/games`, `/api/anime`, `/api/settings/season` all 200 |
-| Clean copy + `npm ci --prefix=../.. --include=dev` | 291 packages; shared `dist` built by postinstall |
-| API build / web build in the clean copy | exit 0 / exit 0 |
+| Clean copy + `npm ci --prefix=../.. --include=dev` | 291 packages; API build produces shared `dist` |
+| Clean copy frontend: `npm install` in `apps/web` (no root TypeScript, no shared dist) | install exit 0; `vite build` exit 0 |
+| API build / web build in clean copies | exit 0 / exit 0 |
 | `VITE_API_URL` embedding | value present in the built bundle when set |
 | Full typecheck | pass |
 

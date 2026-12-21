@@ -89,7 +89,7 @@ These are committed in `apps/api/vercel.json`. The install must include dev depe
 
 The frontend is a separate Vite project (**Root Directory** `apps/web`, Build Command `npm run build`, Output Directory `dist`). Set `VITE_API_URL` to the API origin (for example `https://playverse-api-eight.vercel.app`, no trailing slash) in its Production environment; without it the client falls back to a relative `/api`, which only works behind the local Vite proxy. Set the API's `WEB_ORIGIN` to the frontend origin so CORS allows it.
 
-`@playverse/shared` ships compiled output from `packages/shared/dist`, built automatically by the root `postinstall` script. After editing shared sources during development, run `npm run build -w @playverse/shared` (or reinstall) so the API and web pick up the change.
+`@playverse/shared` is consumed two ways: the Vite frontend bundles its TypeScript source through a `resolve.alias`, while the API imports the compiled `packages/shared/dist` build, which the API's `dev` and `build` scripts generate first (`tsconfig.build.json`). TypeScript itself resolves the source through the package's `types` export.
 
 ## Scripts
 
