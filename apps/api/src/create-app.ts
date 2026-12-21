@@ -1,4 +1,4 @@
-import Fastify from 'fastify';
+import type { FastifyInstance } from 'fastify';
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
@@ -17,12 +17,7 @@ import { newsRoutes } from './routes/news.js';
 import { profileRoutes } from './routes/profile.js';
 import { settingsRoutes } from './routes/settings.js';
 
-export async function buildApp() {
-  const app = Fastify({
-    logger: { level: env.isProduction ? 'info' : 'warn' },
-    trustProxy: true,
-  });
-
+export async function configureApp(app: FastifyInstance): Promise<FastifyInstance> {
   await app.register(cookie, { secret: env.sessionSecret });
   await app.register(cors, { origin: env.webOrigin, credentials: true });
   await app.register(rateLimit, {
