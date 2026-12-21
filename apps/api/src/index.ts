@@ -1,5 +1,5 @@
 import { buildApp } from './app.js';
-import { pglite } from './db/index.js';
+import { closeDatabase } from './db/index.js';
 import { runMigrations } from './db/migrator.js';
 import { env } from './env.js';
 
@@ -12,7 +12,7 @@ await app.listen({ port: env.port, host: '127.0.0.1' });
 
 const shutdown = async () => {
   await app.close();
-  await pglite.close();
+  await closeDatabase();
   process.exit(0);
 };
 process.on('SIGINT', shutdown);

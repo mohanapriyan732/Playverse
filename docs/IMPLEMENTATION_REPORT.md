@@ -697,3 +697,52 @@ reproduced in a clean copy instead.
 `packages/shared/package.json` · `packages/shared/tsconfig.build.json` (new) · `package.json` ·
 `apps/web/src/api/client.ts` · `package-lock.json` · `README.md` ·
 `docs/IMPLEMENTATION_REPORT.md`.
+
+---
+
+# Update 12 — 2026-12-21: Supabase runtime, single-owner access
+
+## Implemented
+- **Dual-mode database:** `apps/api/src/db/index.ts` uses the `pg` pool when `DATABASE_URL` is
+  set (Supabase, TLS on, small pool) and embedded PGlite otherwise. Drizzle keeps the same
+  PostgreSQL query surface, so no route was rewritten. `db/migrator.ts` applies migrations in
+  both modes; `closeDatabase()` replaces direct PGlite shutdowns everywhere.
+- **No PGlite filesystem use in hosted mode:** the data directory is only created on the
+  embedded branch, which removes the Vercel `EROFS` crash.
+- **Single-owner access:** `OWNER_PASSWORD` (server-side, never hardcoded), rate-limited login,
+  generic credential errors, server-side sessions in the existing `sessions` table, signed
+  httpOnly cookies (`SameSite=Lax` locally, `None; Secure` cross-origin in production), Origin
+  check for state-changing requests, and a global guard over every `/api` route except health
+  and `/api/auth/*`.
+- **Frontend:** minimal login page, `AuthProvider`, protected routes, and the existing profile
+  chip now opens a small menu with the profile and Sign out. The API client sends cookies.
+- **Supabase data:** Phase 1 copied all records; the app now reads/writes that database when
+  `DATABASE_URL` is present.
+
+## Tests
+| Test | Result |
+| --- | --- |
+| API suite, embedded PGlite mode | 22/22 checks pass |
+| API suite, hosted Supabase mode | 22/22 checks pass |
+| Anonymous read/write to collection | 401 |
+| Wrong email / wrong password | 401 |
+| Cross-origin write | 403 |
+| Owner login → dashboard, games, anime, manga, settings, news | all 200 |
+| Create/update/delete a game, count preserved | pass (37 before and after) |
+| Logout revokes the session | 401 afterwards |
+| Browser: signed-out redirect, login, Home, Vault, Anime, Universe, Transmission, anime detail | all render, no console or network errors |
+| Reload keeps the session | pass |
+| Typecheck / API build / web build | pass |
+
+## Remaining (needs you)
+- Set `OWNER_PASSWORD` in `.env` (and in Vercel) and restart; I used a temporary test value that
+  was never written to disk.
+- Vercel env vars and deployment require your approval (see README).
+
+## Files
+`apps/api/src/{env.ts,app.ts,index.ts,seed.ts,profile.ts}` ·
+`apps/api/src/auth/session.ts` · `apps/api/src/routes/auth.ts` · `apps/api/src/db/{index,migrator,schema}.ts` ·
+`apps/api/src/{data-import,anime-import,collection-update,media-ratings}.ts` · `apps/api/package.json` ·
+`apps/web/src/{App.tsx,api/client.ts}` · `apps/web/src/auth/AuthContext.tsx` ·
+`apps/web/src/pages/LoginPage.tsx` · `apps/web/src/components/Navigation.tsx` ·
+`.env.example` · `package.json` · `README.md` · `docs/IMPLEMENTATION_REPORT.md`.

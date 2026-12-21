@@ -9,7 +9,7 @@
  * - Idempotent: existing records are never modified.
  */
 import { and, eq } from 'drizzle-orm';
-import { db, pglite } from './db/index.js';
+import { closeDatabase, db } from './db/index.js';
 import { anime, manga, users } from './db/schema.js';
 import { runMigrations } from './db/migrator.js';
 import { getAniListDetails, searchAniList, type AniListSearchResult } from './providers/anilist.js';
@@ -234,7 +234,7 @@ async function main() {
   }
   console.log('');
 
-  await pglite.close();
+  await closeDatabase();
 }
 
 await main();

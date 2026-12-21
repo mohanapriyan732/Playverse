@@ -9,7 +9,7 @@
  * progress note are written. Re-running is a no-op.
  */
 import { eq } from 'drizzle-orm';
-import { db, pglite } from './db/index.js';
+import { closeDatabase, db } from './db/index.js';
 import { games, users } from './db/schema.js';
 import { runMigrations } from './db/migrator.js';
 import { collectionRecords, type CollectionRecord } from './collection-update-data.js';
@@ -111,7 +111,7 @@ async function main() {
 
   if (!apply) {
     console.log('\nNo changes written. Re-run with --apply to commit.\n');
-    await pglite.close();
+    await closeDatabase();
     return;
   }
 
@@ -163,7 +163,7 @@ async function main() {
   console.log(Object.entries(counts).map(([status, count]) => `${status}: ${count}`).join(' · '));
   console.log('');
 
-  await pglite.close();
+  await closeDatabase();
 }
 
 await main();

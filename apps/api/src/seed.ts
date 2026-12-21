@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { asc, count, eq } from 'drizzle-orm';
-import { db, pglite } from './db/index.js';
+import { closeDatabase, db } from './db/index.js';
 import { games, users } from './db/schema.js';
 import { runMigrations } from './db/migrator.js';
 import { seedGames, steamAssetSource } from './seed-data.js';
@@ -72,7 +72,7 @@ async function main() {
   console.log(
     `Seed complete: ${inserted} new game(s) inserted, ${total} in the collection (existing records and personal edits preserved).`,
   );
-  await pglite.close();
+  await closeDatabase();
 }
 
 await main();

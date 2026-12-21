@@ -1,8 +1,7 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import type { Profile } from '@playverse/shared';
 import { SEASON_ICONS, SEASON_LABELS } from '@playverse/shared';
-import { api } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
 import { useSeasonal } from '../season/SeasonalProvider';
 
 const links = [
@@ -21,11 +20,25 @@ export function Navigation({
   onOpenSeasons: () => void;
 }) {
   const { season } = useSeasonal();
-  const { data } = useQuery({
-    queryKey: ['profile'],
-    queryFn: () => api.get<{ profile: Profile }>('/profile'),
-  });
-  const profile = data?.profile;
+  const { profile, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) setMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuOpen]);
 
   const initials = (profile?.displayName ?? 'P')
     .split(/\s+/)
@@ -92,14 +105,49 @@ export function Navigation({
             </span>
           </button>
 
-          <span className="inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container-high py-1 pl-1 pr-gutter-sm">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-vice-pink to-violet font-display text-label-md text-on-vice-pink">
-              {initials}
-            </span>
-            <span className="hidden font-label text-label-md text-on-surface sm:inline">
-              {profile?.displayName ?? 'Commander'}
-            </span>
-          </span>
+          <div className="relative" ref={menuRef}>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-expanded={menuOpen}
+              aria-haspopup="menu"
+              className="inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container-high py-1 pl-1 pr-gutter-sm transition-colors hover:border-vice-pink duration-state-change"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-vice-pink to-violet font-display text-label-md text-on-vice-pink">
+                {initials}
+              </span>
+              <span className="hidden font-label text-label-md text-on-surface sm:inline">
+                {profile?.displayName ?? 'Commander'}
+              </span>
+            </button>
+
+            {menuOpen && (
+              <div
+                role="menu"
+                aria-label="Profile menu"
+                className="absolute right-0 mt-2 w-60 animate-fade-in rounded-lg border border-outline-variant bg-surface-container-high p-2 shadow-xl"
+              >
+                <div className="border-b border-outline-variant px-2 pb-2 pt-1">
+                  <p className="font-title text-title-md text-on-surface">{profile?.displayName}</p>
+                  <p className="truncate font-body text-body-md text-on-surface-variant">{profile?.email}</p>
+                </div>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void logout();
+                  }}
+                  className="mt-1 flex w-full items-center gap-gutter-sm rounded-md px-2 py-2 text-left font-label text-label-md text-on-surface-variant transition-colors hover:bg-surface-container-highest hover:text-on-surface"
+                >
+                  <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                    logout
+                  </span>
+                  Sign out
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </header>

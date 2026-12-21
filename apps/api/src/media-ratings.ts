@@ -9,7 +9,7 @@
  * Run with the API stopped (it owns the embedded database).
  */
 import { eq, isNotNull } from 'drizzle-orm';
-import { db, pglite } from './db/index.js';
+import { closeDatabase, db } from './db/index.js';
 import { anime, games } from './db/schema.js';
 import { runMigrations } from './db/migrator.js';
 import { getAniListDetails } from './providers/anilist.js';
@@ -76,7 +76,7 @@ async function main() {
   console.log(`  anime: ${animeUpdated} updated from AniList${animeFailed ? ` · ${animeFailed} failed` : ''}`);
   console.log('');
 
-  await pglite.close();
+  await closeDatabase();
 }
 
 await main();

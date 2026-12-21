@@ -15,7 +15,7 @@ glass, Space Grotesk headlines, Inter interface text.
 | 3D universe | Three.js, React Three Fiber, drei |
 | Backend | Fastify 5, TypeScript, Zod validation, CORS, rate limiting |
 | Database | PostgreSQL-compatible embedded database (PGlite) with Drizzle ORM and SQL migrations |
-| Profile | Single-user mode: one persistent personal profile, no login (authentication can be re-added later) |
+| Auth | Single-owner email + password (`OWNER_PASSWORD`), server-side sessions in httpOnly signed cookies |
 | Metadata | Steam Store API (official, key-less) |
 | News | Steam News API + public RSS feeds from established outlets |
 
@@ -44,7 +44,7 @@ Requirements: Node.js 20+ (tested on Node 26) and npm.
 
 ```powershell
 npm install
-Copy-Item .env.example .env      # then set SESSION_SECRET
+Copy-Item .env.example .env      # then set SESSION_SECRET and OWNER_PASSWORD
 npm run db:migrate
 npm run db:seed
 npm run dev
@@ -53,14 +53,14 @@ npm run dev
 - Web app: http://localhost:5173
 - API: http://localhost:8787 (health check at `/api/health`)
 
-PLAYVERSE runs as a **single-user application**: there is no login screen. Opening the web app
-goes straight to the Home dashboard, and the API resolves one persistent personal profile (the
-account that owns the collection, else the oldest account) for every request. The seed creates
-that profile plus the 15-game starter collection on a fresh database; existing records are
-never reassigned or deleted.
+PLAYVERSE is a **single-owner application**: there is no registration and no multi-user UI.
+The login screen accepts only the one profile's email plus the `OWNER_PASSWORD` you chose.
+The API resolves that persistent personal profile (the account that owns the collection) and
+guards every collection route behind a session. The seed creates the profile plus the 15-game
+starter collection on a fresh database; existing records are never reassigned or deleted.
 
-The collection lives in the embedded database at `apps/api/.data`. To move it, copy that
-directory or set `DATA_DIR`.
+The collection lives in the embedded database at `apps/api/.data` by default, or in Supabase
+PostgreSQL when `DATABASE_URL` is set. To move local data, copy the directory or set `DATA_DIR`.
 
 ### Resetting local data
 
@@ -71,12 +71,16 @@ This permanently deletes all local records.
 
 | Name | Required | Default | Purpose |
 | --- | --- | --- | --- |
+| `OWNER_PASSWORD` | Yes | – | The single owner password you choose; collection routes stay locked without it |
+| `SESSION_SECRET` | Yes in production | insecure dev fallback | Signs session cookies |
+| `DATABASE_URL` | Hosted use | – | Supabase pooled PostgreSQL URI; empty means embedded PGlite |
+| `DIRECT_URL` | Migrations/import only | – | Supabase direct PostgreSQL URI for `db:migrate` and `data:import` |
 | `PORT` | No | `8787` | API port |
-| `WEB_ORIGIN` | No | `http://localhost:5173` | Allowed CORS origin |
+| `WEB_ORIGIN` | No | `http://localhost:5173` | Allowed CORS origin (the frontend origin) |
 | `DATA_DIR` | No | `apps/api/.data` | Embedded database directory |
 | `STEAM_API_KEY` | Later | – | Reserved for the deferred Steam integration; always server-side |
 
-`.env` is gitignored. No authentication variables are needed in single-user mode.
+`.env` is gitignored and secrets never reach the browser.
 
 ### Deploying to Vercel
 
@@ -87,7 +91,9 @@ The API is its own Vercel project. Use **Root Directory** `apps/api` with:
 
 These are committed in `apps/api/vercel.json`. The install must include dev dependencies because the API's TypeScript compiler lives in the workspace's dev dependencies; `@types/node` itself is a production dependency of `@playverse/api` so type resolution never depends on hoisting.
 
-The frontend is a separate Vite project (**Root Directory** `apps/web`, Build Command `npm run build`, Output Directory `dist`). Set `VITE_API_URL` to the API origin (for example `https://playverse-api-eight.vercel.app`, no trailing slash) in its Production environment; without it the client falls back to a relative `/api`, which only works behind the local Vite proxy. Set the API's `WEB_ORIGIN` to the frontend origin so CORS allows it.
+The frontend is a separate Vite project (**Root Directory** `apps/web`, Build Command `npm run build`, Output Directory `dist`). Set `VITE_API_URL` to the API origin (for example `https://playverse-api-eight.vercel.app`, no trailing slash) in its Production environment; without it the client falls back to a relative `/api`, which only works behind the local Vite proxy. Set the API's `WEB_ORIGIN` to the frontend origin so CORS and the CSRF origin check allow it.
+
+Required API environment variables in Vercel: `DATABASE_URL` (Supabase pooled URI), `WEB_ORIGIN`, `OWNER_PASSWORD` and `SESSION_SECRET`. `DIRECT_URL` is only needed locally for migrations and the data import. Do not add `DATA_DIR` in production when `DATABASE_URL` is set.
 
 `@playverse/shared` is consumed two ways: the Vite frontend bundles its TypeScript source through a `resolve.alias`, while the API imports the compiled `packages/shared/dist` build, which the API's `dev` and `build` scripts generate first (`tsconfig.build.json`). TypeScript itself resolves the source through the package's `types` export.
 
@@ -247,7 +253,9 @@ npm run collection:update -- --apply  # commit in one transaction
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/health` | Health check |
-| GET | `/api/profile` | The single personal profile |
+| POST | `/api/auth/login`, `/api/auth/logout` | Single-owner session |
+| GET | `/api/auth/me`, `/api/auth/status` | Session state / whether a password is configured |
+| GET | `/api/profile` | The single personal profile (requires sign-in) |
 | GET | `/api/dashboard` | Aggregated home data |
 | GET/POST | `/api/games` | List (filter/sort) or create |
 | GET/PATCH/DELETE | `/api/games/:id` | Read, edit, remove one record |
@@ -264,14 +272,17 @@ npm run collection:update -- --apply  # commit in one transaction
 
 ## Security and access
 
-- **Single-user mode has no authentication.** Anyone who can reach the web app or the API can
-  read and modify the collection. The API binds to `127.0.0.1` by default, so it is only
-  reachable from the same machine.
-- **If you deploy it publicly, protect the deployment itself**, e.g. Vercel Deployment
-  Protection (password/SSO), Cloudflare Access, or a reverse proxy with HTTP Basic Auth. Do not
-  rely on the app to keep strangers out.
-- Every game, anime, manga and bookmark row is still scoped to the profile's `user_id`, so
-  authentication can be added again without reworking the data model.
+- **Single-owner access.** One profile, one password (`OWNER_PASSWORD`, chosen by you and kept
+  server-side). There is no public registration and no multi-user UI. Every `/api` route except
+  health and `/api/auth/*` requires a valid session.
+- Sessions are random 256-bit tokens stored hashed in PostgreSQL and delivered in httpOnly,
+  signed cookies (`SameSite=Lax` locally, `SameSite=None; Secure` for the cross-origin
+  production setup), expiring after 30 days. Logout deletes the row.
+- Login is rate-limited and returns one generic error for a wrong email or password. A simple
+  Origin check blocks cross-origin state-changing requests.
+- If `OWNER_PASSWORD` is unset, login is disabled (503) and every collection route stays
+  locked; there is no default password. Recovery is done by changing `OWNER_PASSWORD` and
+  redeploying.
 - Zod validation on inputs, Fastify rate limits, CORS restricted to the web origin,
   parameterised ORM queries, http(s)-only external URLs, no secrets in the frontend.
 - API keys (when Steam is added) stay server-side in `.env`.
