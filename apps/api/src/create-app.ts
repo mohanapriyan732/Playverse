@@ -19,7 +19,11 @@ import { settingsRoutes } from './routes/settings.js';
 
 export async function configureApp(app: FastifyInstance): Promise<FastifyInstance> {
   await app.register(cookie, { secret: env.sessionSecret });
-  await app.register(cors, { origin: env.webOrigin, credentials: true });
+  await app.register(cors, {
+    origin: env.webOrigin,
+    credentials: true,
+    methods: ['GET', 'HEAD', 'POST', 'PATCH', 'PUT', 'DELETE', 'OPTIONS'],
+  });
   await app.register(rateLimit, {
     max: 240,
     timeWindow: '1 minute',
