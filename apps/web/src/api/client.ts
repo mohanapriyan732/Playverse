@@ -16,9 +16,12 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
 
+  // Deployed frontends point at the API origin; local dev falls back to the Vite proxy.
+  const apiBase = ((import.meta.env.VITE_API_URL as string | undefined) ?? '').replace(/\/+$/, '');
+
   let response: Response;
   try {
-    response = await fetch(`/api${path}`, { ...init, headers });
+    response = await fetch(`${apiBase}/api${path}`, { ...init, headers });
   } catch {
     throw new ApiError(0, 'Cannot reach the PLAYVERSE server. Is the API running?');
   }

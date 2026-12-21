@@ -87,7 +87,9 @@ The API is its own Vercel project. Use **Root Directory** `apps/api` with:
 
 These are committed in `apps/api/vercel.json`. The install must include dev dependencies because the API's TypeScript compiler lives in the workspace's dev dependencies; `@types/node` itself is a production dependency of `@playverse/api` so type resolution never depends on hoisting.
 
-A Vite frontend deployment, if used, is a separate project with Root Directory `apps/web`, Build Command `npm run build` and Output Directory `dist`.
+The frontend is a separate Vite project (**Root Directory** `apps/web`, Build Command `npm run build`, Output Directory `dist`). Set `VITE_API_URL` to the API origin (for example `https://playverse-api-eight.vercel.app`, no trailing slash) in its Production environment; without it the client falls back to a relative `/api`, which only works behind the local Vite proxy. Set the API's `WEB_ORIGIN` to the frontend origin so CORS allows it.
+
+`@playverse/shared` ships compiled output from `packages/shared/dist`, built automatically by the root `postinstall` script. After editing shared sources during development, run `npm run build -w @playverse/shared` (or reinstall) so the API and web pick up the change.
 
 ## Scripts
 

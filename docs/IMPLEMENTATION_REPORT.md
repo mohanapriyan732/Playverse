@@ -651,3 +651,43 @@ reproduced in a clean copy instead.
 ## Files
 `apps/api/vercel.json` (new) · `apps/api/package.json` · `package-lock.json` · `README.md` ·
 `docs/IMPLEMENTATION_REPORT.md`.
+
+---
+
+# Update 11 — 2026-12-21: production API runtime and frontend API origin
+
+## Root causes found on the live Vercel deployments
+- **API 500 (`FUNCTION_INVOCATION_FAILED`):** runtime logs showed
+  `ERR_MODULE_NOT_FOUND: Cannot find module '/var/task/node_modules/@playverse/shared/src/index.ts'`.
+  `@playverse/shared` exported raw TypeScript source, which the serverless runtime cannot load
+  and which the function bundle did not contain.
+- **Frontend 404:** the web client always fetched relative `/api`, ignoring the `VITE_API_URL`
+  variable that exists in the Vercel frontend project, so requests hit the frontend domain.
+
+## Changes
+- `packages/shared/package.json` now exports `dist/index.js` / `dist/index.d.ts`, with
+  `tsconfig.build.json` emitting JS + declarations (`rootDir: src`).
+- Root `postinstall` builds the shared package, so local installs and Vercel installs both
+  produce `dist` before the API or web build.
+- `apps/web/src/api/client.ts` reads `VITE_API_URL` (trailing slashes stripped) and falls back
+  to the relative `/api` proxy used in development.
+
+## Tests
+| Test | Result |
+| --- | --- |
+| Plain Node resolution of `@playverse/shared` from `apps/api` | resolves to `packages/shared/dist/index.js` (31 exports) |
+| Running API routes after the change | `/api/profile`, `/api/dashboard` (37 games), `/api/games`, `/api/anime`, `/api/settings/season` all 200 |
+| Clean copy + `npm ci --prefix=../.. --include=dev` | 291 packages; shared `dist` built by postinstall |
+| API build / web build in the clean copy | exit 0 / exit 0 |
+| `VITE_API_URL` embedding | value present in the built bundle when set |
+| Full typecheck | pass |
+
+## Limitations
+- The Vercel runtime fix is verified locally; it still needs a redeploy to confirm on Vercel.
+- `WEB_ORIGIN` and `VITE_API_URL` values are sensitive/encrypted in Vercel and were not
+  decrypted, so their exact values could not be checked.
+
+## Files
+`packages/shared/package.json` · `packages/shared/tsconfig.build.json` (new) · `package.json` ·
+`apps/web/src/api/client.ts` · `package-lock.json` · `README.md` ·
+`docs/IMPLEMENTATION_REPORT.md`.
